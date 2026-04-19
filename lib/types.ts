@@ -12,6 +12,53 @@ export interface AgentLogEntry {
   ts: number;
 }
 
+// ── Analysis types ────────────────────────────────────────────────────────────
+
+export type AnalysisType = "smoke" | "seo" | "performance" | "functional" | "full_audit";
+
+export const ANALYSIS_TYPES: Record<AnalysisType, { label: string; description: string }> = {
+  smoke:       { label: "Smoke test",        description: "Verificación rápida: disponibilidad y errores críticos" },
+  seo:         { label: "SEO profundo",       description: "Meta tags, estructura, indexación y Open Graph" },
+  performance: { label: "Rendimiento",        description: "Core Web Vitals, TTFB y tiempos de carga" },
+  functional:  { label: "Test funcional",     description: "Links rotos, CTAs y navegación principal" },
+  full_audit:  { label: "Auditoría completa", description: "SEO, rendimiento, links y accesibilidad" },
+};
+
+// ── Business context ──────────────────────────────────────────────────────────
+
+export interface BusinessContext {
+  description: string;
+  vitalPages: string;
+  targetAudience: string;
+  mainGoals: string;
+  updatedAt: string;
+}
+
+// ── Scheduled runs ────────────────────────────────────────────────────────────
+
+export type ScheduleFrequency = "daily" | "weekly" | "monthly";
+
+export const DAY_NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+export interface ScheduledRun {
+  enabled: boolean;
+  frequency: ScheduleFrequency;
+  analysisType: AnalysisType;
+  hour: number;
+  dayOfWeek?: number;
+  dayOfMonth?: number;
+  nextRunAt?: string;
+  lastRunAt?: string;
+  createdAt: string;
+}
+
+export interface DomainConfig {
+  context?: BusinessContext;
+  schedule?: ScheduledRun;
+}
+
+// ── Run ───────────────────────────────────────────────────────────────────────
+
 export interface QARun {
   id: string;
   url: string;
@@ -27,6 +74,8 @@ export interface QARun {
     toolCallCount: number;
     durationMs: number;
   };
+  analysisType?: AnalysisType;
+  businessContext?: BusinessContext;
 }
 
 export interface QAReport {
@@ -80,6 +129,7 @@ export interface MetricValue {
 }
 
 // ── Domain management ─────────────────────────────────────────────────────────
+
 export interface Domain {
   id: string;
   url: string;
@@ -95,7 +145,8 @@ export const PLAN_CONFIG: Record<PlanTier, { name: string; domains: number; runs
   business: { name: "Business", domains: 15, runs: 600, price: "$199" },
 };
 
-// SSE stream event types sent from agent to client
+// ── SSE stream events ─────────────────────────────────────────────────────────
+
 export type StreamEvent =
   | { type: "status"; message: string }
   | { type: "thinking"; content: string }

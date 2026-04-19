@@ -3,7 +3,7 @@ import { runQAAgent } from "@/lib/agent/qa-agent";
 import { closeBrowser } from "@/lib/agent/browser";
 import type { StreamEvent } from "@/lib/types";
 
-export const maxDuration = 300; // 5 minutes
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -19,7 +19,6 @@ export async function GET(request: Request) {
   }
 
   if (run.status === "complete" && run.report) {
-    // Already done — return immediately with persisted log too
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       start(controller) {
@@ -37,15 +36,12 @@ export async function GET(request: Request) {
     async start(controller) {
       const send = (event: StreamEvent) => {
         try {
-          controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify(event)}\n\n`)
-          );
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
         } catch {
           // controller may be closed
         }
       };
 
-      // Heartbeat to keep connection alive through proxies
       const heartbeat = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(`: heartbeat\n\n`));
@@ -57,10 +53,12 @@ export async function GET(request: Request) {
       try {
         await updateRun(runId, { status: "running" });
 
-        const { report, agentLog, agentStats } = await runQAAgent(run.url, runId, send);
+        const { report, agentLog, agentStats } = await runQAAgent(run.url, runId, send, {
+          analysisType: run.analysisType,
+          businessContext: run.businessContext,
+        });
 
         await saveReport(runId, report, agentLog, agentStats);
-
         send({ type: "complete", report });
       } catch (err) {
         const message = err instanceof Error ? err.message : "Unknown error";

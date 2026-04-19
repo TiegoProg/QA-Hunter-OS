@@ -2,8 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import type { QARun, Domain, PlanTier } from "@/lib/types";
-import { PLAN_CONFIG } from "@/lib/types";
+import type {
+  QARun, Domain, PlanTier, DomainConfig, AnalysisType,
+  BusinessContext, ScheduledRun, ScheduleFrequency,
+} from "@/lib/types";
+import { PLAN_CONFIG, ANALYSIS_TYPES, DAY_NAMES } from "@/lib/types";
 
 // ── Score ring ────────────────────────────────────────────────────────────────
 function ScoreRing({ score, size = 48 }: { score: number; size?: number }) {
@@ -36,14 +39,416 @@ function PlanBadge({ plan }: { plan: PlanTier }) {
   );
 }
 
+// ── Domain context modal ──────────────────────────────────────────────────────
+function DomainContextModal({
+  domain,
+  context,
+  onSave,
+  onClose,
+}: {
+  domain: Domain;
+  context?: BusinessContext;
+  onSave: (domainId: string, ctx: Omit<BusinessContext, "updatedAt">) => Promise<void>;
+  onClose: () => void;
+}) {
+  const [description, setDescription] = useState(context?.description ?? "");
+  const [vitalPages, setVitalPages] = useState(context?.vitalPages ?? "");
+  const [targetAudience, setTargetAudience] = useState(context?.targetAudience ?? "");
+  const [mainGoals, setMainGoals] = useState(context?.mainGoals ?? "");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    await onSave(domain.id, { description, vitalPages, targetAudience, mainGoals });
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => { setSaved(false); onClose(); }, 800);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-lg rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-1">
+          <div>
+            <h3 className="font-semibold text-zinc-100">Contexto del negocio</h3>
+            <p className="text-xs text-zinc-500 mt-0.5">{domain.siteName}</p>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <p className="text-xs text-zinc-500 mb-5 leading-relaxed">
+          Esta información se guarda en la memoria del agente para este dominio. Cuanto más contexto le des, más precisos serán sus reportes.
+        </p>
+
+        <form onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">¿Qué hace este negocio?</label>
+            <textarea
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              rows={3}
+              placeholder="Ej: E-commerce de ropa deportiva para mujeres. El 80% de ventas son online, con checkout en 3 pasos y sistema de fidelización."
+              className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none resize-none transition-colors"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">Páginas y secciones vitales</label>
+            <textarea
+              value={vitalPages}
+              onChange={e => setVitalPages(e.target.value)}
+              rows={2}
+              placeholder="Ej: Página de inicio, /checkout, /productos, formulario de contacto, blog"
+              className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none resize-none transition-colors"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">Audiencia objetivo</label>
+            <input
+              type="text"
+              value={targetAudience}
+              onChange={e => setTargetAudience(e.target.value)}
+              placeholder="Ej: Mujeres 25-45 años, Chile y Argentina, búsqueda orgánica y redes sociales"
+              className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none transition-colors"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">Objetivos de conversión principales</label>
+            <input
+              type="text"
+              value={mainGoals}
+              onChange={e => setMainGoals(e.target.value)}
+              placeholder="Ej: Completar compra, suscripción al newsletter, solicitar demo"
+              className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none transition-colors"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium transition-colors">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={saving || saved || !description.trim()}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                saved
+                  ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                  : "bg-blue-500 hover:bg-blue-400 disabled:bg-zinc-700 disabled:text-zinc-500 text-black"
+              }`}
+            >
+              {saved ? (
+                <>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  Guardado
+                </>
+              ) : saving ? "Guardando..." : "Guardar contexto"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Schedule modal ────────────────────────────────────────────────────────────
+function ScheduleModal({
+  domain,
+  schedule,
+  onSave,
+  onDelete,
+  onClose,
+}: {
+  domain: Domain;
+  schedule?: ScheduledRun;
+  onSave: (domainId: string, s: Omit<ScheduledRun, "nextRunAt" | "lastRunAt" | "createdAt">) => Promise<void>;
+  onDelete: (domainId: string) => Promise<void>;
+  onClose: () => void;
+}) {
+  const [enabled, setEnabled] = useState(schedule?.enabled ?? true);
+  const [frequency, setFrequency] = useState<ScheduleFrequency>(schedule?.frequency ?? "weekly");
+  const [analysisType, setAnalysisType] = useState<AnalysisType>(schedule?.analysisType ?? "full_audit");
+  const [hour, setHour] = useState(schedule?.hour ?? 9);
+  const [dayOfWeek, setDayOfWeek] = useState(schedule?.dayOfWeek ?? 1);
+  const [dayOfMonth, setDayOfMonth] = useState(schedule?.dayOfMonth ?? 1);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    await onSave(domain.id, {
+      enabled,
+      frequency,
+      analysisType,
+      hour,
+      dayOfWeek: frequency === "weekly" ? dayOfWeek : undefined,
+      dayOfMonth: frequency === "monthly" ? dayOfMonth : undefined,
+    });
+    setSaving(false);
+    onClose();
+  }
+
+  async function handleDelete() {
+    if (!confirm("¿Eliminar esta programación?")) return;
+    setDeleting(true);
+    await onDelete(domain.id);
+    setDeleting(false);
+    onClose();
+  }
+
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl p-6">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h3 className="font-semibold text-zinc-100">Automatización</h3>
+            <p className="text-xs text-zinc-500 mt-0.5">{domain.siteName}</p>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form onSubmit={handleSave} className="space-y-4">
+          {/* Enable toggle */}
+          <div className="flex items-center justify-between p-3 rounded-lg bg-zinc-800 border border-zinc-700">
+            <div>
+              <div className="text-sm font-medium text-zinc-200">Análisis automático</div>
+              <div className="text-xs text-zinc-500">Activa o pausa esta programación</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEnabled(!enabled)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${enabled ? "bg-blue-500" : "bg-zinc-600"}`}
+            >
+              <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${enabled ? "translate-x-6" : "translate-x-1"}`} />
+            </button>
+          </div>
+
+          {/* Frequency */}
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">Frecuencia</label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(["daily", "weekly", "monthly"] as ScheduleFrequency[]).map(f => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFrequency(f)}
+                  className={`py-2 rounded-lg text-xs font-medium transition-colors border ${
+                    frequency === f
+                      ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                      : "bg-zinc-800 text-zinc-500 border-zinc-700 hover:text-zinc-300"
+                  }`}
+                >
+                  {f === "daily" ? "Diario" : f === "weekly" ? "Semanal" : "Mensual"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Day of week (if weekly) */}
+          {frequency === "weekly" && (
+            <div>
+              <label className="text-xs text-zinc-400 mb-1.5 block">Día de la semana</label>
+              <div className="flex gap-1">
+                {DAY_NAMES.map((name, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setDayOfWeek(i)}
+                    className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      dayOfWeek === i
+                        ? "bg-blue-500 text-black"
+                        : "bg-zinc-800 text-zinc-500 hover:text-zinc-300"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Day of month (if monthly) */}
+          {frequency === "monthly" && (
+            <div>
+              <label className="text-xs text-zinc-400 mb-1.5 block">Día del mes</label>
+              <input
+                type="number"
+                min={1}
+                max={28}
+                value={dayOfMonth}
+                onChange={e => setDayOfMonth(Number(e.target.value))}
+                className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 outline-none transition-colors"
+              />
+              <p className="text-xs text-zinc-600 mt-1">Máximo 28 para compatibilidad con todos los meses.</p>
+            </div>
+          )}
+
+          {/* Hour */}
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">Hora de ejecución</label>
+            <select
+              value={hour}
+              onChange={e => setHour(Number(e.target.value))}
+              className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 outline-none transition-colors"
+            >
+              {hours.map(h => (
+                <option key={h} value={h}>
+                  {h.toString().padStart(2, "0")}:00 {h < 12 ? "AM" : "PM"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Analysis type */}
+          <div>
+            <label className="text-xs text-zinc-400 mb-1.5 block">Tipo de análisis</label>
+            <select
+              value={analysisType}
+              onChange={e => setAnalysisType(e.target.value as AnalysisType)}
+              className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 outline-none transition-colors"
+            >
+              {Object.entries(ANALYSIS_TYPES).map(([key, { label }]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            {schedule && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="px-3 py-2.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-medium transition-colors border border-red-500/20"
+              >
+                {deleting ? "..." : "Eliminar"}
+              </button>
+            )}
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium transition-colors">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-400 disabled:bg-zinc-700 disabled:text-zinc-500 text-black font-semibold text-sm transition-colors"
+            >
+              {saving ? "Guardando..." : schedule ? "Guardar cambios" : "Crear programación"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Schedule card (compact display in Automatización section) ─────────────────
+function ScheduleCard({
+  domain,
+  schedule,
+  onEdit,
+}: {
+  domain: Domain;
+  schedule?: ScheduledRun;
+  onEdit: () => void;
+}) {
+  const nextRun = schedule?.nextRunAt ? new Date(schedule.nextRunAt) : null;
+  const nextRunLabel = nextRun
+    ? nextRun.toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  const freqLabel = schedule
+    ? schedule.frequency === "daily"
+      ? "Diario"
+      : schedule.frequency === "weekly"
+        ? `Semanal · ${DAY_NAMES[schedule.dayOfWeek ?? 1]}`
+        : `Mensual · día ${schedule.dayOfMonth ?? 1}`
+    : null;
+
+  return (
+    <div className="rounded-xl bg-zinc-900 border border-zinc-800 p-4">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center flex-shrink-0 font-bold text-zinc-400 uppercase text-xs">
+            {domain.siteName.charAt(0)}
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-zinc-100 truncate">{domain.siteName}</div>
+            {schedule && (
+              <div className={`text-xs mt-0.5 ${schedule.enabled ? "text-blue-400" : "text-zinc-600"}`}>
+                {schedule.enabled ? "Activo" : "Pausado"}
+              </div>
+            )}
+          </div>
+        </div>
+        <button
+          onClick={onEdit}
+          className="flex-shrink-0 ml-2 p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+          title={schedule ? "Editar programación" : "Configurar automatización"}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+
+      {schedule ? (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+            <svg className="w-3.5 h-3.5 text-zinc-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {freqLabel} · {schedule.hour.toString().padStart(2, "0")}:00
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+            <svg className="w-3.5 h-3.5 text-zinc-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            {ANALYSIS_TYPES[schedule.analysisType].label}
+          </div>
+          {nextRunLabel && (
+            <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+              <svg className="w-3.5 h-3.5 text-zinc-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Próxima: {nextRunLabel}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="text-xs text-zinc-600 mt-1">
+          Sin programación configurada
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Domain card ───────────────────────────────────────────────────────────────
 function DomainCard({
-  domain, runs, onRunNow, onRemove,
+  domain, runs, config, onRunNow, onRemove, onConfigure,
 }: {
   domain: Domain;
   runs: QARun[];
-  onRunNow: (url: string) => void;
+  config: DomainConfig;
+  onRunNow: (url: string, domainId: string, analysisType: AnalysisType) => void;
   onRemove: (id: string) => void;
+  onConfigure: (domain: Domain) => void;
 }) {
   const completed = runs.filter(r => r.status === "complete" && r.report);
   const latest = completed[0];
@@ -51,12 +456,12 @@ function DomainCard({
   const status = latest?.report?.summary.status;
   const scoreColor = score === undefined ? "text-zinc-500" : score >= 80 ? "text-blue-400" : score >= 60 ? "text-amber-400" : "text-red-400";
   const [removing, setRemoving] = useState(false);
+  const [selectedType, setSelectedType] = useState<AnalysisType>("full_audit");
 
   const statusDot =
     status === "pass" ? "bg-blue-400" :
     status === "warning" ? "bg-amber-400" :
-    status === "fail" ? "bg-red-400" :
-    "bg-zinc-600";
+    status === "fail" ? "bg-red-400" : "bg-zinc-600";
 
   const lastRunDate = latest
     ? new Date(latest.createdAt).toLocaleDateString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
@@ -65,6 +470,7 @@ function DomainCard({
   const issues = latest?.report?.issues ?? [];
   const critical = issues.filter(i => i.severity === "critical").length;
   const high = issues.filter(i => i.severity === "high").length;
+  const hasContext = !!(config.context?.description);
 
   async function handleRemove() {
     if (!confirm(`¿Eliminar ${domain.siteName} de tu panel?`)) return;
@@ -81,20 +487,36 @@ function DomainCard({
             {domain.siteName.charAt(0)}
           </div>
           <div className="min-w-0">
-            <div className="font-semibold text-zinc-100 truncate text-sm">{domain.siteName}</div>
+            <div className="font-semibold text-zinc-100 truncate text-sm flex items-center gap-1.5">
+              {domain.siteName}
+              {hasContext && (
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" title="Contexto del negocio configurado" />
+              )}
+            </div>
             <div className="text-xs text-zinc-600 truncate">{domain.url}</div>
           </div>
         </div>
-        {/* Remove btn */}
-        <button
-          onClick={handleRemove}
-          className="ml-3 flex-shrink-0 p-1.5 rounded-md text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-          title="Eliminar dominio"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        </button>
+        <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+          <button
+            onClick={() => onConfigure(domain)}
+            className="p-1.5 rounded-md text-zinc-600 hover:text-zinc-300 hover:bg-zinc-800 transition-colors"
+            title="Contexto del negocio"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <button
+            onClick={handleRemove}
+            className="p-1.5 rounded-md text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+            title="Eliminar dominio"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Score + stats */}
@@ -111,7 +533,6 @@ function DomainCard({
             </div>
           </div>
         )}
-
         <div className="flex-1 min-w-0">
           {latest ? (
             <>
@@ -136,10 +557,23 @@ function DomainCard({
         </div>
       </div>
 
+      {/* Analysis type selector */}
+      <div className="mb-3">
+        <select
+          value={selectedType}
+          onChange={e => setSelectedType(e.target.value as AnalysisType)}
+          className="w-full text-xs bg-zinc-800 border border-zinc-700 hover:border-zinc-600 text-zinc-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500/50 transition-colors cursor-pointer"
+        >
+          {Object.entries(ANALYSIS_TYPES).map(([key, { label, description }]) => (
+            <option key={key} value={key} title={description}>{label}</option>
+          ))}
+        </select>
+      </div>
+
       {/* Actions */}
       <div className="flex gap-2">
         <button
-          onClick={() => onRunNow(domain.url)}
+          onClick={() => onRunNow(domain.url, domain.id, selectedType)}
           className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-medium transition-colors border border-blue-500/20 hover:border-blue-500/30"
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -356,6 +790,9 @@ function RunCard({ run }: { run: QARun }) {
               </div>
             </>
           )}
+          {run.analysisType && (
+            <div className="text-xs text-zinc-600 mt-1.5">{ANALYSIS_TYPES[run.analysisType].label}</div>
+          )}
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-zinc-800 flex items-center justify-between">
@@ -372,27 +809,31 @@ export default function DashboardPage() {
   const [domains, setDomains] = useState<Domain[]>([]);
   const [runs, setRuns] = useState<QARun[]>([]);
   const [plan, setPlan] = useState<PlanTier>("starter");
+  const [domainConfigs, setDomainConfigs] = useState<Record<string, DomainConfig>>({});
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [configuringDomain, setConfiguringDomain] = useState<Domain | null>(null);
+  const [schedulingDomain, setSchedulingDomain] = useState<Domain | null>(null);
   const [runningUrl, setRunningUrl] = useState("");
   const [runError, setRunError] = useState("");
   const [launching, setLaunching] = useState(false);
 
   const load = useCallback(async () => {
-    const [domsRes, runsRes, settingsRes] = await Promise.all([
+    const [domsRes, runsRes, settingsRes, configsRes] = await Promise.all([
       fetch("/api/domains").then(r => r.json()),
       fetch("/api/runs").then(r => r.json()),
       fetch("/api/settings").then(r => r.json()),
+      fetch("/api/domain-configs").then(r => r.json()),
     ]);
     setDomains(Array.isArray(domsRes) ? domsRes : []);
     setRuns(Array.isArray(runsRes) ? runsRes : []);
     setPlan(settingsRes.plan ?? "starter");
+    setDomainConfigs(configsRes && typeof configsRes === "object" ? configsRes as Record<string, DomainConfig> : {});
     setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
-  // Add domain
   async function handleAddDomain(url: string) {
     const res = await fetch("/api/domains", {
       method: "POST",
@@ -404,14 +845,12 @@ export default function DashboardPage() {
     await load();
   }
 
-  // Remove domain
   async function handleRemoveDomain(id: string) {
     await fetch(`/api/domains/${id}`, { method: "DELETE" });
     setDomains(prev => prev.filter(d => d.id !== id));
   }
 
-  // Launch run
-  async function handleRunNow(url: string) {
+  async function handleRunNow(url: string, domainId: string, analysisType: AnalysisType) {
     setRunningUrl(url);
     setRunError("");
     setLaunching(true);
@@ -419,7 +858,7 @@ export default function DashboardPage() {
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, domainId, analysisType }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -434,6 +873,35 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleSaveContext(domainId: string, ctx: Omit<BusinessContext, "updatedAt">) {
+    await fetch(`/api/domains/${domainId}/context`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ctx),
+    });
+    const configsRes = await fetch("/api/domain-configs").then(r => r.json());
+    setDomainConfigs(configsRes && typeof configsRes === "object" ? configsRes as Record<string, DomainConfig> : {});
+  }
+
+  async function handleSaveSchedule(
+    domainId: string,
+    s: Omit<ScheduledRun, "nextRunAt" | "lastRunAt" | "createdAt">
+  ) {
+    await fetch(`/api/domains/${domainId}/schedule`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(s),
+    });
+    const configsRes = await fetch("/api/domain-configs").then(r => r.json());
+    setDomainConfigs(configsRes && typeof configsRes === "object" ? configsRes as Record<string, DomainConfig> : {});
+  }
+
+  async function handleDeleteSchedule(domainId: string) {
+    await fetch(`/api/domains/${domainId}/schedule`, { method: "DELETE" });
+    const configsRes = await fetch("/api/domain-configs").then(r => r.json());
+    setDomainConfigs(configsRes && typeof configsRes === "object" ? configsRes as Record<string, DomainConfig> : {});
+  }
+
   const planCfg = PLAN_CONFIG[plan];
   const limitReached = domains.length >= planCfg.domains;
   const completed = runs.filter(r => r.status === "complete" && r.report);
@@ -442,11 +910,12 @@ export default function DashboardPage() {
     ? Math.round(completed.reduce((a, r) => a + (r.report?.summary.score ?? 0), 0) / completed.length)
     : null;
 
-  // Map runs to domains
   const runsByDomain = (domain: Domain) =>
     runs.filter(r => {
       try { return new URL(r.url).hostname === new URL(domain.url).hostname; } catch { return r.siteName === domain.siteName; }
     });
+
+  const activeSchedules = domains.filter(d => domainConfigs[d.id]?.schedule).length;
 
   return (
     <>
@@ -456,6 +925,25 @@ export default function DashboardPage() {
           onClose={() => setShowAddModal(false)}
           limitReached={limitReached}
           plan={plan}
+        />
+      )}
+
+      {configuringDomain && (
+        <DomainContextModal
+          domain={configuringDomain}
+          context={domainConfigs[configuringDomain.id]?.context}
+          onSave={handleSaveContext}
+          onClose={() => setConfiguringDomain(null)}
+        />
+      )}
+
+      {schedulingDomain && (
+        <ScheduleModal
+          domain={schedulingDomain}
+          schedule={domainConfigs[schedulingDomain.id]?.schedule}
+          onSave={handleSaveSchedule}
+          onDelete={handleDeleteSchedule}
+          onClose={() => setSchedulingDomain(null)}
         />
       )}
 
@@ -495,7 +983,6 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-base font-semibold text-zinc-100">Mis dominios</h2>
-              {/* Usage bar */}
               <div className="flex items-center gap-2 ml-2">
                 <div className="w-24 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
                   <div
@@ -541,7 +1028,7 @@ export default function DashboardPage() {
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3].map(i => (
-                <div key={i} className="h-52 rounded-xl bg-zinc-900 border border-zinc-800 animate-pulse" />
+                <div key={i} className="h-64 rounded-xl bg-zinc-900 border border-zinc-800 animate-pulse" />
               ))}
             </div>
           ) : domains.length === 0 ? (
@@ -570,16 +1057,17 @@ export default function DashboardPage() {
                   key={domain.id}
                   domain={domain}
                   runs={runsByDomain(domain)}
+                  config={domainConfigs[domain.id] ?? {}}
                   onRunNow={handleRunNow}
                   onRemove={handleRemoveDomain}
+                  onConfigure={setConfiguringDomain}
                 />
               ))}
-              {/* Empty slots */}
               {Array.from({ length: planCfg.domains - domains.length }).map((_, i) => (
                 <button
                   key={`empty-${i}`}
                   onClick={() => setShowAddModal(true)}
-                  className="h-52 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center gap-2 text-zinc-700 hover:text-zinc-500 hover:border-zinc-700 transition-colors group"
+                  className="h-64 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center gap-2 text-zinc-700 hover:text-zinc-500 hover:border-zinc-700 transition-colors group"
                 >
                   <div className="w-10 h-10 rounded-full border-2 border-dashed border-zinc-800 group-hover:border-zinc-600 flex items-center justify-center transition-colors">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -592,6 +1080,35 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
+
+        {/* ── Automatización section ── */}
+        {domains.length > 0 && (
+          <div className="mb-10">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-semibold text-zinc-100">Automatización</h2>
+                  {activeSchedules > 0 && (
+                    <span className="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-medium">
+                      {activeSchedules} activo{activeSchedules !== 1 ? "s" : ""}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-zinc-500 mt-0.5">Programa análisis periódicos para detectar regresiones automáticamente</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {domains.map(domain => (
+                <ScheduleCard
+                  key={domain.id}
+                  domain={domain}
+                  schedule={domainConfigs[domain.id]?.schedule}
+                  onEdit={() => setSchedulingDomain(domain)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* ── Recent runs ── */}
         <div>

@@ -1,15 +1,21 @@
 import fs from "fs/promises";
 import path from "path";
-import type { QARun, QAReport, AgentLogEntry, Domain, PlanTier } from "./types";
+import type {
+  QARun, QAReport, AgentLogEntry, Domain, PlanTier,
+  DomainConfig, BusinessContext, ScheduledRun, AnalysisType,
+} from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const RUNS_FILE = path.join(DATA_DIR, "runs.json");
 const DOMAINS_FILE = path.join(DATA_DIR, "domains.json");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
+const DOMAIN_CONFIGS_FILE = path.join(DATA_DIR, "domain-configs.json");
 
 async function ensureDir() {
   await fs.mkdir(DATA_DIR, { recursive: true });
 }
+
+// ── Runs ──────────────────────────────────────────────────────────────────────
 
 async function readRuns(): Promise<QARun[]> {
   try {
@@ -25,7 +31,10 @@ async function writeRuns(runs: QARun[]): Promise<void> {
   await fs.writeFile(RUNS_FILE, JSON.stringify(runs, null, 2));
 }
 
-export async function createRun(url: string): Promise<QARun> {
+export async function createRun(
+  url: string,
+  opts?: { analysisType?: AnalysisType; businessContext?: BusinessContext }
+): Promise<QARun> {
   const runs = await readRuns();
   let hostname = url;
   try {
@@ -40,10 +49,11 @@ export async function createRun(url: string): Promise<QARun> {
     siteName: hostname,
     status: "pending",
     createdAt: new Date().toISOString(),
+    analysisType: opts?.analysisType,
+    businessContext: opts?.businessContext,
   };
 
   runs.unshift(run);
-  // Keep last 50 runs
   await writeRuns(runs.slice(0, 50));
   return run;
 }
@@ -57,10 +67,7 @@ export async function listRuns(): Promise<QARun[]> {
   return readRuns();
 }
 
-export async function updateRun(
-  id: string,
-  updates: Partial<QARun>
-): Promise<QARun | null> {
+export async function updateRun(id: string, updates: Partial<QARun>): Promise<QARun | null> {
   const runs = await readRuns();
   const idx = runs.findIndex((r) => r.id === id);
   if (idx === -1) return null;
@@ -113,11 +120,9 @@ export async function addDomain(url: string): Promise<Domain> {
     siteName = url.replace(/^https?:\/\//, "").split("/")[0];
   }
 
-  // Normalize URL
   let normalizedUrl = url;
   try { normalizedUrl = new URL(url).href; } catch { /* keep as-is */ }
 
-  // Prevent duplicates (by hostname)
   const exists = domains.find(d => {
     try { return new URL(d.url).hostname === new URL(normalizedUrl).hostname; } catch { return d.url === normalizedUrl; }
   });
@@ -143,7 +148,81 @@ export async function removeDomain(id: string): Promise<boolean> {
   return true;
 }
 
-// ── User settings (plan tier) ─────────────────────────────────────────────────
+// ── Domain configs (context + schedule) ──────────────────────────────────────
+
+type DomainConfigsMap = Record<string, DomainConfig>;
+
+async function readDomainConfigs(): Promise<DomainConfigsMap> {
+  try {
+    const data = await fs.readFile(DOMAIN_CONFIGS_FILE, "utf-8");
+    return JSON.parse(data);
+  } catch {
+    return {};
+  }
+}
+
+async function writeDomainConfigs(configs: DomainConfigsMap): Promise<void> {
+  await ensureDir();
+  await fs.writeFile(DOMAIN_CONFIGS_FILE, JSON.stringify(configs, null, 2));
+}
+
+export async function getAllDomainConfigs(): Promise<DomainConfigsMap> {
+  return readDomainConfigs();
+}
+
+export async function getDomainConfig(domainId: string): Promise<DomainConfig> {
+  const configs = await readDomainConfigs();
+  return configs[domainId] ?? {};
+}
+
+export async function saveDomainContext(domainId: string, context: BusinessContext): Promise<void> {
+  const configs = await readDomainConfigs();
+  if (!configs[domainId]) configs[domainId] = {};
+  configs[domainId].context = { ...context, updatedAt: new Date().toISOString() };
+  await writeDomainConfigs(configs);
+}
+
+export async function saveDomainSchedule(domainId: string, schedule: ScheduledRun | null): Promise<void> {
+  const configs = await readDomainConfigs();
+  if (!configs[domainId]) configs[domainId] = {};
+  if (schedule === null) {
+    delete configs[domainId].schedule;
+  } else {
+    configs[domainId].schedule = {
+      ...schedule,
+      nextRunAt: computeNextRun(schedule),
+    };
+  }
+  await writeDomainConfigs(configs);
+}
+
+function computeNextRun(schedule: ScheduledRun): string {
+  const now = new Date();
+  const next = new Date();
+  next.setSeconds(0, 0);
+  next.setMinutes(0);
+  next.setHours(schedule.hour);
+
+  if (schedule.frequency === "daily") {
+    if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
+  } else if (schedule.frequency === "weekly") {
+    const target = schedule.dayOfWeek ?? 1;
+    let daysUntil = (target - now.getDay() + 7) % 7;
+    if (daysUntil === 0 && next.getTime() <= now.getTime()) daysUntil = 7;
+    next.setDate(now.getDate() + daysUntil);
+  } else if (schedule.frequency === "monthly") {
+    const day = schedule.dayOfMonth ?? 1;
+    next.setDate(day);
+    if (next.getTime() <= now.getTime()) {
+      next.setMonth(next.getMonth() + 1);
+      next.setDate(day);
+    }
+  }
+
+  return next.toISOString();
+}
+
+// ── User settings ─────────────────────────────────────────────────────────────
 
 interface UserSettings {
   plan: PlanTier;

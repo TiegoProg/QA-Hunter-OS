@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { systemPrompt } from "./system-prompt";
+import { buildSystemPrompt } from "./system-prompt";
 import { qaTools, executeTool, getToolDescription, getInputPreview } from "./tools";
-import type { QAReport, StreamEvent, StreamEventSender, AgentLogEntry } from "../types";
+import type { QAReport, StreamEvent, StreamEventSender, AgentLogEntry, AnalysisType, BusinessContext } from "../types";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -9,29 +9,82 @@ const anthropic = new Anthropic({
 
 const MODEL = process.env.CLAUDE_MODEL ?? "claude-sonnet-4-6";
 
+const USER_MESSAGES: Record<AnalysisType, (url: string) => string> = {
+  smoke: (url) => `Realiza un smoke test rápido de: ${url}
+
+Solo verifica:
+1. Disponibilidad (fetch_url)
+2. Si hay errores HTTP críticos
+3. Genera el reporte final (generate_report)
+
+Máximo 4 tool calls. No hagas análisis profundo.`,
+
+  seo: (url) => `Realiza un análisis SEO profundo de: ${url}
+
+Protocolo:
+1. Smoke test (fetch_url)
+2. Si SPA → browser_fetch para renderizado real
+3. Análisis HTML completo (analyze_html) con foco en SEO
+4. Performance básica (measure_performance)
+5. Genera el reporte final (generate_report)
+
+Prioriza: meta tags, H1-H6, Open Graph, Schema.org, canonical, robots, indexabilidad.`,
+
+  performance: (url) => `Realiza un análisis de rendimiento de: ${url}
+
+Protocolo:
+1. Smoke test (fetch_url)
+2. Si SPA → browser_fetch
+3. Mide performance (measure_performance) — 2 veces para promedio
+4. Analiza HTML en busca de problemas de rendimiento (analyze_html)
+5. Genera el reporte final (generate_report)
+
+Prioriza: TTFB, LCP estimado, tamaño de recursos, compresión, caché.`,
+
+  functional: (url) => `Realiza un test funcional de: ${url}
+
+Protocolo:
+1. Smoke test (fetch_url)
+2. Si SPA → browser_fetch para obtener links reales del DOM
+3. Verifica links clave con check_links (nav, CTAs, footer, formularios)
+4. Genera el reporte final (generate_report)
+
+Prioriza: links rotos, 404s en navegación, CTAs no funcionales.`,
+
+  full_audit: (url) => `Realiza un análisis QA completo de: ${url}
+
+Protocolo:
+1. Smoke test (fetch_url)
+2. Si SPA → browser_fetch para renderizar JS
+3. Análisis HTML completo (analyze_html)
+4. Check de performance (measure_performance)
+5. Verificación de links clave (check_links)
+6. Genera el reporte final (generate_report)
+
+Sé específico. Traduce cada hallazgo en impacto de negocio. Usa datos reales.`,
+};
+
 export async function runQAAgent(
   url: string,
   runId: string,
-  send: StreamEventSender
+  send: StreamEventSender,
+  opts?: {
+    analysisType?: AnalysisType;
+    businessContext?: BusinessContext;
+  }
 ): Promise<{ report: QAReport; agentLog: AgentLogEntry[]; agentStats: { iterations: number; toolCallCount: number; durationMs: number } }> {
+  const analysisType = opts?.analysisType ?? "full_audit";
+  const businessContext = opts?.businessContext;
+
   send({ type: "status", message: `Iniciando análisis QA para ${url}...` });
 
+  const userMessage = USER_MESSAGES[analysisType](url);
+
   const messages: Anthropic.MessageParam[] = [
-    {
-      role: "user",
-      content: `Realiza un análisis QA completo de este sitio web: ${url}
-
-Sigue el protocolo de testing:
-1. Smoke test (fetch_url)
-2. Si el HTML está vacío → browser_fetch para renderizar JS (SPA detection)
-3. Análisis HTML (analyze_html)
-4. Check de performance (measure_performance)
-5. Verificación de links clave (check_links con links extraídos del HTML)
-6. Genera el reporte final (generate_report)
-
-Sé específico. Traduce cada hallazgo en impacto de negocio. Usa datos reales que descubras.`,
-    },
+    { role: "user", content: userMessage },
   ];
+
+  const systemPrompt = buildSystemPrompt({ analysisType, businessContext });
 
   const startTime = Date.now();
   let finalReport: QAReport | null = null;
@@ -99,11 +152,7 @@ Sé específico. Traduce cada hallazgo en impacto de negocio. Usa datos reales q
           resultContent = JSON.stringify(result).slice(0, 12000);
           const durationMs = Date.now() - toolStart;
 
-          const hasError =
-            result &&
-            typeof result === "object" &&
-            "error" in result &&
-            result.error;
+          const hasError = result && typeof result === "object" && "error" in result && result.error;
           toolOk = !hasError;
 
           const resultSummary = formatToolResult(block.name, result as Record<string, unknown>);
@@ -119,7 +168,6 @@ Sé específico. Traduce cada hallazgo en impacto de negocio. Usa datos reales q
       }
     }
 
-    // Emit stats after each iteration
     send({
       type: "agent_stats",
       iterations,
@@ -219,9 +267,7 @@ function formatToolResult(name: string, result: Record<string, unknown>): string
     }
     case "browser_screenshot": {
       const ms = result.responseTimeMs as number;
-      return result.screenshotBase64
-        ? `Screenshot capturado en ${ms}ms`
-        : `Error al capturar screenshot`;
+      return result.screenshotBase64 ? `Screenshot capturado en ${ms}ms` : `Error al capturar screenshot`;
     }
     default:
       return "Listo";
