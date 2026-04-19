@@ -1,0 +1,54 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "H Hunter QA" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e5]: H
+        - generic [ref=e6]: Hunter QA
+      - navigation [ref=e7]:
+        - link "Producto" [ref=e8] [cursor=pointer]:
+          - /url: /#como-funciona
+        - link "Precios" [ref=e9] [cursor=pointer]:
+          - /url: /#pricing
+        - link "Mi Panel" [ref=e10] [cursor=pointer]:
+          - /url: /dashboard
+        - link "Empezar" [ref=e11] [cursor=pointer]:
+          - /url: /dashboard
+  - main [ref=e12]:
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e15]:
+          - heading "Mi Panel" [level=1] [ref=e16]
+          - paragraph [ref=e17]: Gestiona y monitorea tus sitios web
+        - generic [ref=e18]: D
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - generic [ref=e21]: "0"
+          - generic [ref=e22]: Análisis totales
+        - generic [ref=e23]:
+          - generic [ref=e24]: "0"
+          - generic [ref=e25]: Issues detectados
+        - generic [ref=e26]:
+          - generic [ref=e27]: —
+          - generic [ref=e28]: Score promedio
+        - generic [ref=e29]:
+          - generic [ref=e30]: "0"
+          - generic [ref=e31]: Dominios
+      - generic [ref=e32]:
+        - generic [ref=e34]:
+          - heading "Nuevo análisis" [level=2] [ref=e35]
+          - paragraph [ref=e36]: Ingresa la URL de cualquier sitio web
+          - generic [ref=e37]:
+            - generic [ref=e38]:
+              - img [ref=e39]
+              - textbox "https://tu-sitio.com" [ref=e41]
+            - button "Ejecutar análisis" [disabled] [ref=e42]:
+              - text: Ejecutar análisis
+              - img [ref=e43]
+        - heading "Últimos análisis" [level=2] [ref=e46]:
+          - text: Últimos análisis
+          - img [ref=e47]
+  - contentinfo [ref=e50]:
+    - generic [ref=e51]:
+      - generic [ref=e52]: © 2026 Hunter QA. All rights reserved.
+      - generic [ref=e53]: Powered by Claude AI

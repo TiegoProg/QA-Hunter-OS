@@ -1,0 +1,231 @@
+import Link from "next/link";
+
+const FEATURES = [
+  {
+    icon: (
+      <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+    ),
+    title: "Análisis HTML & SEO",
+    desc: "Meta tags, H1, Open Graph, datos estructurados y todas las señales que Google usa para rankear tu sitio.",
+  },
+  {
+    icon: (
+      <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    ),
+    title: "Performance real",
+    desc: "Tiempo de respuesta, TTFB y rating de velocidad. Traducido a impacto directo en conversiones.",
+  },
+  {
+    icon: (
+      <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+    ),
+    title: "Detección de SPAs",
+    desc: "Renderiza React, Vue y Angular con Chrome real. Ve lo que ve el usuario, no solo el HTML vacío.",
+  },
+  {
+    icon: (
+      <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+      </svg>
+    ),
+    title: "Verificación de links",
+    desc: "Detecta 404s en navegación principal, CTAs y footer antes de que tus usuarios los encuentren.",
+  },
+  {
+    icon: (
+      <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ),
+    title: "Screenshot visual",
+    desc: "Captura de pantalla del sitio en cada análisis para confirmar que el layout no está roto.",
+  },
+  {
+    icon: (
+      <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    ),
+    title: "Impacto de negocio",
+    desc: "Cada problema técnico se traduce en ingresos perdidos, caída de conversión y riesgo legal concreto.",
+  },
+];
+
+const STEPS = [
+  { n: "01", title: "Ingresas la URL", desc: "Pega la URL de tu sitio. El agente inicia el análisis en segundos." },
+  { n: "02", title: "El agente analiza", desc: "Claude usa herramientas reales: browser, fetch, análisis HTML y verificación de links en paralelo." },
+  { n: "03", title: "Recibes el reporte", desc: "Score 0–100, issues ordenados por severidad y recomendaciones accionables con impacto de negocio." },
+];
+
+export default function LandingPage() {
+  return (
+    <div>
+      {/* ── Hero ── */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-24 text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-8">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+          Powered by Claude AI · claude-sonnet-4-6
+        </div>
+
+        <h1 className="text-5xl sm:text-6xl font-bold text-white mb-6 tracking-tight leading-tight">
+          QA automatizado para<br />
+          <span className="text-blue-400">tu sitio web</span>
+        </h1>
+
+        <p className="text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+          Detecta problemas de rendimiento, SEO, accesibilidad y links rotos
+          antes de que te cuesten clientes. Análisis completo en menos de 2 minutos.
+        </p>
+
+        <div className="flex items-center justify-center gap-4 flex-wrap">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-black font-semibold text-base transition-all hover:shadow-lg hover:shadow-blue-500/20 hover:-translate-y-0.5"
+          >
+            Empieza gratis
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </Link>
+          <a
+            href="#como-funciona"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 font-medium text-base transition-all"
+          >
+            Cómo funciona
+          </a>
+        </div>
+
+        {/* Feature pills */}
+        <div className="flex flex-wrap justify-center gap-3 mt-10">
+          {["HTTP & SSL", "SEO Analysis", "Performance", "SPA Detection", "Browser Rendering", "Link Check"].map((f) => (
+            <span key={f} className="text-xs text-zinc-500 flex items-center gap-1.5">
+              <svg className="w-3 h-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+              {f}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Features ── */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-white mb-3">Todo lo que necesitas saber</h2>
+          <p className="text-zinc-400">Un agente de IA que actúa como tu equipo de QA interno.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="p-5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-3">{f.icon}</div>
+              <div className="font-semibold text-zinc-100 mb-1.5">{f.title}</div>
+              <div className="text-sm text-zinc-500 leading-relaxed">{f.desc}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── How it works ── */}
+      <section id="como-funciona" className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-white mb-3">Cómo funciona</h2>
+          <p className="text-zinc-400">Tres pasos, sin configuración, sin instalación.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          {STEPS.map((s) => (
+            <div key={s.n} className="relative p-6 rounded-xl bg-zinc-900 border border-zinc-800 text-center">
+              <div className="text-4xl font-bold text-zinc-800 mb-4">{s.n}</div>
+              <div className="font-semibold text-zinc-100 mb-2">{s.title}</div>
+              <div className="text-sm text-zinc-500 leading-relaxed">{s.desc}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Pricing ── */}
+      <section id="pricing" className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-white mb-3">Precios simples</h2>
+          <p className="text-zinc-400">Empieza gratis. Escala cuando lo necesites.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          {[
+            {
+              name: "Starter", price: "$29", period: "/mes",
+              features: ["1 dominio", "30 análisis/mes", "Reporte básico", "Email alerts"],
+              highlight: false,
+            },
+            {
+              name: "Pro", price: "$79", period: "/mes",
+              features: ["5 dominios", "200 análisis/mes", "Reportes completos", "Slack + Drive", "Soporte prioritario"],
+              highlight: true,
+            },
+            {
+              name: "Business", price: "$199", period: "/mes",
+              features: ["15 dominios", "600 análisis/mes", "Todas las integraciones", "Acceso de equipo", "SLA"],
+              highlight: false,
+            },
+          ].map((plan) => (
+            <div
+              key={plan.name}
+              className={`rounded-xl p-6 border ${plan.highlight ? "bg-blue-500/5 border-blue-500/30" : "bg-zinc-900 border-zinc-800"}`}
+            >
+              {plan.highlight && (
+                <div className="text-xs font-medium text-blue-400 mb-2 uppercase tracking-wide">Más popular</div>
+              )}
+              <div className="text-lg font-semibold text-white mb-1">{plan.name}</div>
+              <div className="mb-5">
+                <span className="text-3xl font-bold text-white">{plan.price}</span>
+                <span className="text-zinc-500 text-sm">{plan.period}</span>
+              </div>
+              <ul className="space-y-2 mb-6">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-zinc-400">
+                    <svg className="w-4 h-4 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/dashboard"
+                className={`block w-full py-2.5 rounded-lg text-sm font-medium text-center transition-colors ${
+                  plan.highlight ? "bg-blue-500 hover:bg-blue-400 text-black" : "bg-zinc-800 hover:bg-zinc-700 text-zinc-100"
+                }`}
+              >
+                Empezar
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Bottom CTA ── */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+        <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-12 text-center">
+          <h2 className="text-3xl font-bold text-white mb-4">¿Tu sitio está pasando el QA?</h2>
+          <p className="text-zinc-400 mb-8 max-w-xl mx-auto">
+            Cada día que un issue crítico está activo en producción es un día en que estás perdiendo clientes y conversiones.
+          </p>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-black font-semibold text-base transition-all hover:shadow-lg hover:shadow-blue-500/20 hover:-translate-y-0.5"
+          >
+            Analiza tu sitio ahora — gratis
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

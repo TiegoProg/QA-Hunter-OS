@@ -1,0 +1,173 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "H Hunter QA" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e5]: H
+        - generic [ref=e6]: Hunter QA
+      - navigation [ref=e7]:
+        - link "Producto" [ref=e8] [cursor=pointer]:
+          - /url: /#como-funciona
+        - link "Precios" [ref=e9] [cursor=pointer]:
+          - /url: /#pricing
+        - link "Mi Panel" [ref=e10] [cursor=pointer]:
+          - /url: /dashboard
+        - link "Empezar" [ref=e11] [cursor=pointer]:
+          - /url: /dashboard
+  - main [ref=e12]:
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e15]: Powered by Claude AI · claude-sonnet-4-6
+        - heading "QA automatizado para tu sitio web" [level=1] [ref=e17]:
+          - text: QA automatizado para
+          - text: tu sitio web
+        - paragraph [ref=e18]: Detecta problemas de rendimiento, SEO, accesibilidad y links rotos antes de que te cuesten clientes. Análisis completo en menos de 2 minutos.
+        - generic [ref=e19]:
+          - link "Empieza gratis" [ref=e20] [cursor=pointer]:
+            - /url: /dashboard
+            - text: Empieza gratis
+            - img [ref=e21]
+          - link "Cómo funciona" [ref=e23] [cursor=pointer]:
+            - /url: "#como-funciona"
+        - generic [ref=e24]:
+          - generic [ref=e25]:
+            - img [ref=e26]
+            - text: HTTP & SSL
+          - generic [ref=e28]:
+            - img [ref=e29]
+            - text: SEO Analysis
+          - generic [ref=e31]:
+            - img [ref=e32]
+            - text: Performance
+          - generic [ref=e34]:
+            - img [ref=e35]
+            - text: SPA Detection
+          - generic [ref=e37]:
+            - img [ref=e38]
+            - text: Browser Rendering
+          - generic [ref=e40]:
+            - img [ref=e41]
+            - text: Link Check
+      - generic [ref=e43]:
+        - generic [ref=e44]:
+          - heading "Todo lo que necesitas saber" [level=2] [ref=e45]
+          - paragraph [ref=e46]: Un agente de IA que actúa como tu equipo de QA interno.
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - generic [ref=e49]: 🔍
+            - generic [ref=e50]: Análisis HTML & SEO
+            - generic [ref=e51]: Meta tags, H1, Open Graph, datos estructurados y todas las señales que Google usa para rankear tu sitio.
+          - generic [ref=e52]:
+            - generic [ref=e53]: ⚡
+            - generic [ref=e54]: Performance real
+            - generic [ref=e55]: Tiempo de respuesta, TTFB y rating de velocidad. Traducido a impacto directo en conversiones.
+          - generic [ref=e56]:
+            - generic [ref=e57]: 🌐
+            - generic [ref=e58]: Detección de SPAs
+            - generic [ref=e59]: Renderiza React, Vue y Angular con Chrome real. Ve lo que ve el usuario, no solo el HTML vacío.
+          - generic [ref=e60]:
+            - generic [ref=e61]: 🔗
+            - generic [ref=e62]: Verificación de links
+            - generic [ref=e63]: Detecta 404s en navegación principal, CTAs y footer antes de que tus usuarios los encuentren.
+          - generic [ref=e64]:
+            - generic [ref=e65]: 📸
+            - generic [ref=e66]: Screenshot visual
+            - generic [ref=e67]: Captura de pantalla del sitio en cada análisis para confirmar que el layout no está roto.
+          - generic [ref=e68]:
+            - generic [ref=e69]: 💼
+            - generic [ref=e70]: Impacto de negocio
+            - generic [ref=e71]: Cada problema técnico se traduce en ingresos perdidos, caída de conversión y riesgo legal concreto.
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - heading "Cómo funciona" [level=2] [ref=e74]
+          - paragraph [ref=e75]: Tres pasos, sin configuración, sin instalación.
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - generic [ref=e78]: "01"
+            - generic [ref=e79]: Ingresas la URL
+            - generic [ref=e80]: Pega la URL de tu sitio. El agente inicia el análisis en segundos.
+          - generic [ref=e81]:
+            - generic [ref=e82]: "02"
+            - generic [ref=e83]: El agente analiza
+            - generic [ref=e84]: "Claude usa herramientas reales: browser, fetch, análisis HTML y verificación de links en paralelo."
+          - generic [ref=e85]:
+            - generic [ref=e86]: "03"
+            - generic [ref=e87]: Recibes el reporte
+            - generic [ref=e88]: Score 0–100, issues ordenados por severidad y recomendaciones accionables con impacto de negocio.
+      - generic [ref=e89]:
+        - generic [ref=e90]:
+          - heading "Precios simples" [level=2] [ref=e91]
+          - paragraph [ref=e92]: Empieza gratis. Escala cuando lo necesites.
+        - generic [ref=e93]:
+          - generic [ref=e94]:
+            - generic [ref=e95]: Starter
+            - generic [ref=e96]: $29/mes
+            - list [ref=e97]:
+              - listitem [ref=e98]:
+                - img [ref=e99]
+                - text: 1 dominio
+              - listitem [ref=e101]:
+                - img [ref=e102]
+                - text: 30 análisis/mes
+              - listitem [ref=e104]:
+                - img [ref=e105]
+                - text: Reporte básico
+              - listitem [ref=e107]:
+                - img [ref=e108]
+                - text: Email alerts
+            - link "Empezar" [ref=e110] [cursor=pointer]:
+              - /url: /dashboard
+          - generic [ref=e111]:
+            - generic [ref=e112]: Más popular
+            - generic [ref=e113]: Pro
+            - generic [ref=e114]: $79/mes
+            - list [ref=e115]:
+              - listitem [ref=e116]:
+                - img [ref=e117]
+                - text: 5 dominios
+              - listitem [ref=e119]:
+                - img [ref=e120]
+                - text: 200 análisis/mes
+              - listitem [ref=e122]:
+                - img [ref=e123]
+                - text: Reportes completos
+              - listitem [ref=e125]:
+                - img [ref=e126]
+                - text: Slack + Drive
+              - listitem [ref=e128]:
+                - img [ref=e129]
+                - text: Soporte prioritario
+            - link "Empezar" [ref=e131] [cursor=pointer]:
+              - /url: /dashboard
+          - generic [ref=e132]:
+            - generic [ref=e133]: Business
+            - generic [ref=e134]: $199/mes
+            - list [ref=e135]:
+              - listitem [ref=e136]:
+                - img [ref=e137]
+                - text: 15 dominios
+              - listitem [ref=e139]:
+                - img [ref=e140]
+                - text: 600 análisis/mes
+              - listitem [ref=e142]:
+                - img [ref=e143]
+                - text: Todas las integraciones
+              - listitem [ref=e145]:
+                - img [ref=e146]
+                - text: Acceso de equipo
+              - listitem [ref=e148]:
+                - img [ref=e149]
+                - text: SLA
+            - link "Empezar" [ref=e151] [cursor=pointer]:
+              - /url: /dashboard
+      - generic [ref=e153]:
+        - heading "¿Tu sitio está pasando el QA?" [level=2] [ref=e154]
+        - paragraph [ref=e155]: Cada día que un issue crítico está activo en producción es un día en que estás perdiendo clientes y conversiones.
+        - link "Analiza tu sitio ahora — gratis" [ref=e156] [cursor=pointer]:
+          - /url: /dashboard
+          - text: Analiza tu sitio ahora — gratis
+          - img [ref=e157]
+  - contentinfo [ref=e159]:
+    - generic [ref=e160]:
+      - generic [ref=e161]: © 2026 Hunter QA. All rights reserved.
+      - generic [ref=e162]: Powered by Claude AI

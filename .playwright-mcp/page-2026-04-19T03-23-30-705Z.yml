@@ -1,0 +1,122 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "H Hunter QA" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e5]: H
+        - generic [ref=e6]: Hunter QA
+      - navigation [ref=e7]:
+        - link "Dashboard" [ref=e8] [cursor=pointer]:
+          - /url: /
+        - link "Pricing" [ref=e9] [cursor=pointer]:
+          - /url: "#pricing"
+        - link "Get Started" [ref=e10] [cursor=pointer]:
+          - /url: "#"
+  - main [ref=e11]:
+    - generic [ref=e12]:
+      - generic [ref=e13]:
+        - generic [ref=e14]: Powered by Claude AI
+        - heading "AI-Powered QA for your website" [level=1] [ref=e16]
+        - paragraph [ref=e17]: Detect issues before they cost you customers. Get a complete analysis of performance, SEO, accessibility, and functionality in seconds.
+      - generic [ref=e18]:
+        - generic [ref=e20]:
+          - img [ref=e22]
+          - textbox "https://your-website.com" [ref=e24]
+          - button "Run QA" [disabled] [ref=e25]:
+            - text: Run QA
+            - img [ref=e26]
+        - generic [ref=e28]:
+          - generic [ref=e29]:
+            - img [ref=e30]
+            - text: HTTP & SSL
+          - generic [ref=e32]:
+            - img [ref=e33]
+            - text: SEO Analysis
+          - generic [ref=e35]:
+            - img [ref=e36]
+            - text: Performance
+          - generic [ref=e38]:
+            - img [ref=e39]
+            - text: Accessibility
+          - generic [ref=e41]:
+            - img [ref=e42]
+            - text: Link Check
+      - generic [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e46]: "0"
+          - generic [ref=e47]: Issues detected
+        - generic [ref=e48]:
+          - generic [ref=e49]: "0"
+          - generic [ref=e50]: Sites tested
+        - generic [ref=e51]:
+          - generic [ref=e52]: —
+          - generic [ref=e53]: Avg score
+      - heading "Recent Runs" [level=2] [ref=e55]:
+        - text: Recent Runs
+        - img [ref=e56]
+      - generic [ref=e59]:
+        - heading "Simple Pricing" [level=2] [ref=e60]
+        - paragraph [ref=e61]: Start free, scale as you grow
+        - generic [ref=e62]:
+          - generic [ref=e63]:
+            - generic [ref=e64]: Starter
+            - generic [ref=e65]: $29/month
+            - list [ref=e66]:
+              - listitem [ref=e67]:
+                - img [ref=e68]
+                - text: 1 website
+              - listitem [ref=e70]:
+                - img [ref=e71]
+                - text: 30 QA runs/mo
+              - listitem [ref=e73]:
+                - img [ref=e74]
+                - text: Basic report
+              - listitem [ref=e76]:
+                - img [ref=e77]
+                - text: Email alerts
+            - button "Get Started" [ref=e79] [cursor=pointer]
+          - generic [ref=e80]:
+            - generic [ref=e81]: MOST POPULAR
+            - generic [ref=e82]: Pro
+            - generic [ref=e83]: $79/month
+            - list [ref=e84]:
+              - listitem [ref=e85]:
+                - img [ref=e86]
+                - text: 5 websites
+              - listitem [ref=e88]:
+                - img [ref=e89]
+                - text: 200 QA runs/mo
+              - listitem [ref=e91]:
+                - img [ref=e92]
+                - text: Full reports
+              - listitem [ref=e94]:
+                - img [ref=e95]
+                - text: Slack + Drive
+              - listitem [ref=e97]:
+                - img [ref=e98]
+                - text: Priority support
+            - button "Get Started" [ref=e100] [cursor=pointer]
+          - generic [ref=e101]:
+            - generic [ref=e102]: Business
+            - generic [ref=e103]: $199/month
+            - list [ref=e104]:
+              - listitem [ref=e105]:
+                - img [ref=e106]
+                - text: 15 websites
+              - listitem [ref=e108]:
+                - img [ref=e109]
+                - text: 600 QA runs/mo
+              - listitem [ref=e111]:
+                - img [ref=e112]
+                - text: All integrations
+              - listitem [ref=e114]:
+                - img [ref=e115]
+                - text: Team access
+              - listitem [ref=e117]:
+                - img [ref=e118]
+                - text: SLA
+            - button "Get Started" [ref=e120] [cursor=pointer]
+  - contentinfo [ref=e121]:
+    - generic [ref=e122]:
+      - generic [ref=e123]: © 2026 Hunter QA. All rights reserved.
+      - generic [ref=e124]: Powered by Claude AI
