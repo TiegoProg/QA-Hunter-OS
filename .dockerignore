@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+data
+.env
+.env.local
+.env.*.local
+*.log
+.playwright-mcp
+session-events-*.json
+docs/screenshots
