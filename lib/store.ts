@@ -1,79 +1,140 @@
-import fs from "fs/promises";
-import path from "path";
+import { supabase } from "./supabase";
 import type {
   QARun, QAReport, AgentLogEntry, Domain, PlanTier,
   DomainConfig, BusinessContext, ScheduledRun, AnalysisType,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const RUNS_FILE = path.join(DATA_DIR, "runs.json");
-const DOMAINS_FILE = path.join(DATA_DIR, "domains.json");
-const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
-const DOMAIN_CONFIGS_FILE = path.join(DATA_DIR, "domain-configs.json");
+// ── Row types (DB snake_case → app camelCase) ─────────────────────────────────
 
-async function ensureDir() {
-  await fs.mkdir(DATA_DIR, { recursive: true });
+interface RunRow {
+  id: string;
+  url: string;
+  site_name: string;
+  status: string;
+  created_at: string;
+  completed_at: string | null;
+  report: QAReport | null;
+  error: string | null;
+  agent_log: AgentLogEntry[] | null;
+  agent_stats: QARun["agentStats"] | null;
+  analysis_type: string | null;
+  business_context: BusinessContext | null;
+}
+
+interface DomainRow {
+  id: string;
+  url: string;
+  site_name: string;
+  added_at: string;
+}
+
+interface DomainConfigRow {
+  domain_id: string;
+  context: BusinessContext | null;
+  schedule: ScheduledRun | null;
+}
+
+interface SettingsRow {
+  id: string;
+  plan: string;
+}
+
+// ── Mappers ───────────────────────────────────────────────────────────────────
+
+function runFromRow(row: RunRow): QARun {
+  return {
+    id: row.id,
+    url: row.url,
+    siteName: row.site_name,
+    status: row.status as QARun["status"],
+    createdAt: row.created_at,
+    completedAt: row.completed_at ?? undefined,
+    report: row.report ?? undefined,
+    error: row.error ?? undefined,
+    agentLog: row.agent_log ?? undefined,
+    agentStats: row.agent_stats ?? undefined,
+    analysisType: (row.analysis_type as AnalysisType) ?? undefined,
+    businessContext: row.business_context ?? undefined,
+  };
+}
+
+function domainFromRow(row: DomainRow): Domain {
+  return {
+    id: row.id,
+    url: row.url,
+    siteName: row.site_name,
+    addedAt: row.added_at,
+  };
 }
 
 // ── Runs ──────────────────────────────────────────────────────────────────────
-
-async function readRuns(): Promise<QARun[]> {
-  try {
-    const data = await fs.readFile(RUNS_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
-}
-
-async function writeRuns(runs: QARun[]): Promise<void> {
-  await ensureDir();
-  await fs.writeFile(RUNS_FILE, JSON.stringify(runs, null, 2));
-}
 
 export async function createRun(
   url: string,
   opts?: { analysisType?: AnalysisType; businessContext?: BusinessContext }
 ): Promise<QARun> {
-  const runs = await readRuns();
   let hostname = url;
-  try {
-    hostname = new URL(url).hostname;
-  } catch {
-    hostname = url.replace(/^https?:\/\//, "").split("/")[0];
-  }
+  try { hostname = new URL(url).hostname; } catch { hostname = url.replace(/^https?:\/\//, "").split("/")[0]; }
 
-  const run: QARun = {
-    id: `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    url,
-    siteName: hostname,
-    status: "pending",
-    createdAt: new Date().toISOString(),
-    analysisType: opts?.analysisType,
-    businessContext: opts?.businessContext,
-  };
+  const id = `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
-  runs.unshift(run);
-  await writeRuns(runs.slice(0, 50));
-  return run;
+  const { data, error } = await supabase
+    .from("runs")
+    .insert({
+      id,
+      url,
+      site_name: hostname,
+      status: "pending",
+      created_at: new Date().toISOString(),
+      analysis_type: opts?.analysisType ?? null,
+      business_context: opts?.businessContext ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return runFromRow(data as RunRow);
 }
 
 export async function getRun(id: string): Promise<QARun | null> {
-  const runs = await readRuns();
-  return runs.find((r) => r.id === id) ?? null;
+  const { data, error } = await supabase
+    .from("runs")
+    .select()
+    .eq("id", id)
+    .single();
+
+  if (error || !data) return null;
+  return runFromRow(data as RunRow);
 }
 
 export async function listRuns(): Promise<QARun[]> {
-  return readRuns();
+  const { data } = await supabase
+    .from("runs")
+    .select()
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  return (data ?? []).map(r => runFromRow(r as RunRow));
 }
 
 export async function updateRun(id: string, updates: Partial<QARun>): Promise<QARun | null> {
-  const runs = await readRuns();
-  const idx = runs.findIndex((r) => r.id === id);
-  if (idx === -1) return null;
-  runs[idx] = { ...runs[idx], ...updates };
-  await writeRuns(runs);
-  return runs[idx];
+  const patch: Record<string, unknown> = {};
+  if (updates.status !== undefined)      patch.status = updates.status;
+  if (updates.completedAt !== undefined) patch.completed_at = updates.completedAt;
+  if (updates.report !== undefined)      patch.report = updates.report;
+  if (updates.error !== undefined)       patch.error = updates.error;
+  if (updates.agentLog !== undefined)    patch.agent_log = updates.agentLog;
+  if (updates.agentStats !== undefined)  patch.agent_stats = updates.agentStats;
+
+  const { data, error } = await supabase
+    .from("runs")
+    .update(patch)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error || !data) return null;
+  return runFromRow(data as RunRow);
 }
 
 export async function saveReport(
@@ -91,109 +152,100 @@ export async function saveReport(
   });
 }
 
-// ── Domain CRUD ───────────────────────────────────────────────────────────────
-
-async function readDomains(): Promise<Domain[]> {
-  try {
-    const data = await fs.readFile(DOMAINS_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
-}
-
-async function writeDomains(domains: Domain[]): Promise<void> {
-  await ensureDir();
-  await fs.writeFile(DOMAINS_FILE, JSON.stringify(domains, null, 2));
-}
+// ── Domains ───────────────────────────────────────────────────────────────────
 
 export async function listDomains(): Promise<Domain[]> {
-  return readDomains();
+  const { data } = await supabase
+    .from("domains")
+    .select()
+    .order("added_at", { ascending: false });
+
+  return (data ?? []).map(r => domainFromRow(r as DomainRow));
 }
 
 export async function addDomain(url: string): Promise<Domain> {
-  const domains = await readDomains();
   let siteName = url;
-  try {
-    siteName = new URL(url).hostname;
-  } catch {
-    siteName = url.replace(/^https?:\/\//, "").split("/")[0];
-  }
+  try { siteName = new URL(url).hostname; } catch { siteName = url.replace(/^https?:\/\//, "").split("/")[0]; }
 
   let normalizedUrl = url;
   try { normalizedUrl = new URL(url).href; } catch { /* keep as-is */ }
 
-  const exists = domains.find(d => {
+  // Prevent duplicates
+  const { data: existing } = await supabase.from("domains").select("id, url");
+  const dup = (existing ?? []).find((d: { id: string; url: string }) => {
     try { return new URL(d.url).hostname === new URL(normalizedUrl).hostname; } catch { return d.url === normalizedUrl; }
   });
-  if (exists) throw new Error(`El dominio ${siteName} ya está en tu panel`);
+  if (dup) throw new Error(`El dominio ${siteName} ya está en tu panel`);
 
-  const domain: Domain = {
-    id: `dom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    url: normalizedUrl,
-    siteName,
-    addedAt: new Date().toISOString(),
-  };
+  const id = `dom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const { data, error } = await supabase
+    .from("domains")
+    .insert({ id, url: normalizedUrl, site_name: siteName, added_at: new Date().toISOString() })
+    .select()
+    .single();
 
-  domains.unshift(domain);
-  await writeDomains(domains);
-  return domain;
+  if (error) throw new Error(error.message);
+  return domainFromRow(data as DomainRow);
 }
 
 export async function removeDomain(id: string): Promise<boolean> {
-  const domains = await readDomains();
-  const filtered = domains.filter(d => d.id !== id);
-  if (filtered.length === domains.length) return false;
-  await writeDomains(filtered);
-  return true;
+  const { error } = await supabase.from("domains").delete().eq("id", id);
+  return !error;
 }
 
-// ── Domain configs (context + schedule) ──────────────────────────────────────
+// ── Domain configs ────────────────────────────────────────────────────────────
 
-type DomainConfigsMap = Record<string, DomainConfig>;
-
-async function readDomainConfigs(): Promise<DomainConfigsMap> {
-  try {
-    const data = await fs.readFile(DOMAIN_CONFIGS_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    return {};
+export async function getAllDomainConfigs(): Promise<Record<string, DomainConfig>> {
+  const { data } = await supabase.from("domain_configs").select();
+  const map: Record<string, DomainConfig> = {};
+  for (const row of (data ?? []) as DomainConfigRow[]) {
+    map[row.domain_id] = {
+      context: row.context ?? undefined,
+      schedule: row.schedule ?? undefined,
+    };
   }
-}
-
-async function writeDomainConfigs(configs: DomainConfigsMap): Promise<void> {
-  await ensureDir();
-  await fs.writeFile(DOMAIN_CONFIGS_FILE, JSON.stringify(configs, null, 2));
-}
-
-export async function getAllDomainConfigs(): Promise<DomainConfigsMap> {
-  return readDomainConfigs();
+  return map;
 }
 
 export async function getDomainConfig(domainId: string): Promise<DomainConfig> {
-  const configs = await readDomainConfigs();
-  return configs[domainId] ?? {};
+  const { data } = await supabase
+    .from("domain_configs")
+    .select()
+    .eq("domain_id", domainId)
+    .single();
+
+  if (!data) return {};
+  const row = data as DomainConfigRow;
+  return {
+    context: row.context ?? undefined,
+    schedule: row.schedule ?? undefined,
+  };
 }
 
 export async function saveDomainContext(domainId: string, context: BusinessContext): Promise<void> {
-  const configs = await readDomainConfigs();
-  if (!configs[domainId]) configs[domainId] = {};
-  configs[domainId].context = { ...context, updatedAt: new Date().toISOString() };
-  await writeDomainConfigs(configs);
+  const ctx = { ...context, updatedAt: new Date().toISOString() };
+  await supabase.from("domain_configs").upsert(
+    { domain_id: domainId, context: ctx, updated_at: new Date().toISOString() },
+    { onConflict: "domain_id" }
+  );
 }
 
 export async function saveDomainSchedule(domainId: string, schedule: ScheduledRun | null): Promise<void> {
-  const configs = await readDomainConfigs();
-  if (!configs[domainId]) configs[domainId] = {};
   if (schedule === null) {
-    delete configs[domainId].schedule;
+    // Remove schedule but keep context
+    const { data } = await supabase.from("domain_configs").select("context").eq("domain_id", domainId).single();
+    await supabase.from("domain_configs").upsert(
+      { domain_id: domainId, context: (data as DomainConfigRow | null)?.context ?? null, schedule: null, updated_at: new Date().toISOString() },
+      { onConflict: "domain_id" }
+    );
   } else {
-    configs[domainId].schedule = {
-      ...schedule,
-      nextRunAt: computeNextRun(schedule),
-    };
+    const withNext = { ...schedule, nextRunAt: computeNextRun(schedule) };
+    const { data } = await supabase.from("domain_configs").select("context").eq("domain_id", domainId).single();
+    await supabase.from("domain_configs").upsert(
+      { domain_id: domainId, context: (data as DomainConfigRow | null)?.context ?? null, schedule: withNext, updated_at: new Date().toISOString() },
+      { onConflict: "domain_id" }
+    );
   }
-  await writeDomainConfigs(configs);
 }
 
 function computeNextRun(schedule: ScheduledRun): string {
@@ -222,25 +274,26 @@ function computeNextRun(schedule: ScheduledRun): string {
   return next.toISOString();
 }
 
-// ── User settings ─────────────────────────────────────────────────────────────
+// ── Settings ──────────────────────────────────────────────────────────────────
 
 interface UserSettings {
   plan: PlanTier;
 }
 
 export async function getSettings(): Promise<UserSettings> {
-  try {
-    const data = await fs.readFile(SETTINGS_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    return { plan: "starter" };
-  }
+  const { data } = await supabase
+    .from("settings")
+    .select()
+    .eq("id", "default")
+    .single();
+
+  if (!data) return { plan: "starter" };
+  return { plan: (data as SettingsRow).plan as PlanTier };
 }
 
 export async function updateSettings(updates: Partial<UserSettings>): Promise<UserSettings> {
   const current = await getSettings();
   const next = { ...current, ...updates };
-  await ensureDir();
-  await fs.writeFile(SETTINGS_FILE, JSON.stringify(next, null, 2));
+  await supabase.from("settings").upsert({ id: "default", plan: next.plan }, { onConflict: "id" });
   return next;
 }

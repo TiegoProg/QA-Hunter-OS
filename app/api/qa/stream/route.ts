@@ -3,7 +3,7 @@ import { runQAAgent } from "@/lib/agent/qa-agent";
 import { closeBrowser } from "@/lib/agent/browser";
 import type { StreamEvent } from "@/lib/types";
 
-export const maxDuration = 300;
+export const maxDuration = 60; // Vercel Hobby max
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
