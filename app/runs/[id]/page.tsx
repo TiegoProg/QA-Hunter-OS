@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, use } from "react";
 import type { StreamEvent, QAReport, QARun } from "@/lib/types";
+import AppSidebar from "@/app/components/AppSidebar";
 
 const SEVERITY_CONFIG = {
   critical: { color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20", dot: "bg-red-400", label: "Crítico" },
@@ -132,7 +133,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
   const scoreGlowClass = !score ? "" : score >= 80 ? "score-glow-green" : score >= 60 ? "score-glow-yellow" : "score-glow-red";
 
   return (
-    <>
+    <AppSidebar>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -415,7 +416,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
           </div>
         </div>
       </div>
-    </>
+    </AppSidebar>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import AppSidebar from "@/app/components/AppSidebar";
 import type {
   QARun, Domain, PlanTier, DomainConfig, AnalysisType,
   BusinessContext, ScheduledRun, ScheduleFrequency,
@@ -799,7 +800,9 @@ function RunCard({ run }: { run: QARun }) {
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-zinc-800 flex items-center justify-between">
-        <div className="f-mono text-[11px] text-zinc-600">{timeAgo(run.createdAt)} atrás</div>
+        <div className="f-mono text-[11px] text-zinc-600">
+          {timeAgo(run.createdAt)} atrás · {new Date(run.createdAt).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}
+        </div>
         {run.agentStats && (
           <div className="f-mono text-[11px] text-zinc-600">
             {run.agentStats.toolCallCount} tools · {(run.agentStats.durationMs / 1000).toFixed(0)}s
@@ -925,7 +928,7 @@ export default function DashboardPage() {
   const activeSchedules = domains.filter(d => domainConfigs[d.id]?.schedule?.enabled).length;
 
   return (
-    <>
+    <AppSidebar>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -1191,6 +1194,6 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-    </>
+    </AppSidebar>
   );
 }

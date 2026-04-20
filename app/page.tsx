@@ -98,7 +98,6 @@ export default function LandingPage() {
         .f-serif  { font-family: 'Instrument Serif', Georgia, serif; }
         .f-mono   { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
 
-        /* Gradient accent */
         .acc {
           background: linear-gradient(120deg, #60a5fa 10%, #a78bfa 90%);
           -webkit-background-clip: text;
@@ -106,8 +105,6 @@ export default function LandingPage() {
           background-clip: text;
         }
 
-
-        /* ── Scan line ── */
         @keyframes scan-y { 0% { transform:translateY(-100%); } 100% { transform:translateY(140vh); } }
         .scan-line {
           animation: scan-y 7s linear infinite;
@@ -117,7 +114,6 @@ export default function LandingPage() {
           pointer-events: none;
         }
 
-        /* ── Fade-up stagger ── */
         @keyframes fade-up {
           from { opacity:0; transform:translateY(14px); }
           to   { opacity:1; transform:translateY(0);    }
@@ -127,11 +123,9 @@ export default function LandingPage() {
         .au-3 { animation: fade-up .6s 0.20s ease both; }
         .au-4 { animation: fade-up .6s 0.32s ease both; }
 
-        /* ── Feature cell hover ── */
         .feat-cell { transition: background .15s ease; }
         .feat-cell:hover { background: rgba(24,24,27,0.95); }
 
-        /* ── Pro card glow ── */
         .pro-glow {
           box-shadow:
             0 0 0 1px rgba(59,130,246,.4),
@@ -139,7 +133,6 @@ export default function LandingPage() {
             0 20px 50px rgba(0,0,0,.5);
         }
 
-        /* ── CTA mesh ── */
         .cta-mesh {
           background-image:
             radial-gradient(ellipse at 15% 60%, rgba(59,130,246,.07) 0%, transparent 55%),
@@ -149,6 +142,37 @@ export default function LandingPage() {
         }
       `}</style>
 
+      {/* ── Top nav ── */}
+      <header className="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+          <a href="/" className="flex items-center gap-2 group">
+            <div className="w-7 h-7 rounded-md bg-blue-500 flex items-center justify-center text-black font-bold text-sm">
+              H
+            </div>
+            <span className="f-brico font-semibold text-zinc-100 group-hover:text-white transition-colors">
+              Hunter QA
+            </span>
+          </a>
+          <nav className="flex items-center gap-6">
+            <a href="/#como-funciona" className="text-sm text-zinc-400 hover:text-zinc-100 transition-colors">
+              Producto
+            </a>
+            <a href="/#pricing" className="text-sm text-zinc-400 hover:text-zinc-100 transition-colors">
+              Precios
+            </a>
+            <a href="/dashboard" className="text-sm text-zinc-400 hover:text-zinc-100 transition-colors">
+              Mi Panel
+            </a>
+            <a
+              href="/dashboard"
+              className="text-sm px-3 py-1.5 rounded-md bg-blue-500 hover:bg-blue-400 text-black font-medium transition-colors"
+            >
+              Empezar
+            </a>
+          </nav>
+        </div>
+      </header>
+
       <div>
         {/* ── Hero ── */}
         <section className="relative overflow-hidden" style={DOT_BG}>
@@ -156,10 +180,7 @@ export default function LandingPage() {
 
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28 relative">
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-
-              {/* Copy */}
               <div className="min-w-0">
-                {/* Badge */}
                 <div className="au-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 mb-8">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
                   <span className="f-mono text-[11px] text-blue-400">claude-sonnet-4-6</span>
@@ -167,7 +188,6 @@ export default function LandingPage() {
                   <span className="f-mono text-[11px] text-zinc-500">Anthropic</span>
                 </div>
 
-                {/* Rotating heading */}
                 <h1 className="au-2 f-brico text-4xl sm:text-[2.75rem] font-bold text-white leading-[1.1] tracking-tight mb-5">
                   Deja de perder <RotatingWord />
                   <br />
@@ -197,7 +217,6 @@ export default function LandingPage() {
                   </a>
                 </div>
 
-                {/* CLI flags */}
                 <div className="flex flex-wrap gap-1.5">
                   {["--http-ssl", "--seo", "--performance", "--spa-detect", "--screenshots", "--link-check"].map((f) => (
                     <span key={f} className="f-mono text-[10px] text-zinc-600 bg-zinc-900 border border-zinc-800/80 px-2 py-0.5 rounded">
@@ -207,7 +226,6 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Terminal preview */}
               <div className="au-3 relative min-w-0">
                 <div
                   className="absolute inset-0 rounded-2xl pointer-events-none"
@@ -215,7 +233,6 @@ export default function LandingPage() {
                   aria-hidden="true"
                 />
                 <div className="relative rounded-xl border border-zinc-800 overflow-hidden shadow-2xl">
-                  {/* Title bar */}
                   <div className="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/80">
                     <div className="flex gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
@@ -229,7 +246,6 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  {/* Log */}
                   <div className="p-4 f-mono text-[11px] leading-5 space-y-0.5 bg-black/40">
                     <div className="text-zinc-600">› Iniciando análisis de brunofritsch.cl...</div>
                     <div className="text-blue-400">⟳ [fetch_url] Fetching https://brunofritsch.cl/</div>
@@ -245,7 +261,6 @@ export default function LandingPage() {
                     <div className="text-blue-400 pt-1">✓ Análisis completado</div>
                   </div>
 
-                  {/* Stats bar */}
                   <div className="grid grid-cols-4 divide-x divide-zinc-800/60 border-t border-zinc-800 bg-zinc-950/60">
                     {[
                       { label: "Score",    value: "34",   color: "text-red-400" },
@@ -304,7 +319,6 @@ export default function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto relative">
-              {/* connector */}
               <div
                 className="hidden sm:block absolute left-0 right-0"
                 style={{
@@ -404,6 +418,14 @@ export default function LandingPage() {
           </div>
         </section>
       </div>
+
+      {/* ── Footer ── */}
+      <footer className="border-t border-zinc-800 py-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between text-sm text-zinc-500">
+          <span>© 2026 Hunter QA. All rights reserved.</span>
+          <span>Powered by Claude AI</span>
+        </div>
+      </footer>
     </>
   );
 }
