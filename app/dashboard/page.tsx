@@ -33,7 +33,7 @@ function PlanBadge({ plan }: { plan: PlanTier }) {
     business: "bg-purple-500/10 text-purple-400 border-purple-500/30",
   };
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${colors[plan]}`}>
+    <span className={`f-mono text-[10px] px-2.5 py-1 rounded-full border font-medium tracking-wider uppercase ${colors[plan]}`}>
       {cfg.name}
     </span>
   );
@@ -73,8 +73,8 @@ function DomainContextModal({
       <div className="relative w-full max-w-lg rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-1">
           <div>
-            <h3 className="font-semibold text-zinc-100">Contexto del negocio</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">{domain.siteName}</p>
+            <h3 className="f-brico font-semibold text-zinc-100 text-lg">Contexto del negocio</h3>
+            <p className="f-mono text-[11px] text-zinc-500 mt-0.5">{domain.siteName}</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -83,13 +83,13 @@ function DomainContextModal({
           </button>
         </div>
 
-        <p className="text-xs text-zinc-500 mb-5 leading-relaxed">
+        <p className="text-xs text-zinc-500 mb-5 leading-relaxed mt-2">
           Esta información se guarda en la memoria del agente para este dominio. Cuanto más contexto le des, más precisos serán sus reportes.
         </p>
 
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">¿Qué hace este negocio?</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">¿Qué hace este negocio?</label>
             <textarea
               value={description}
               onChange={e => setDescription(e.target.value)}
@@ -99,7 +99,7 @@ function DomainContextModal({
             />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">Páginas y secciones vitales</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Páginas y secciones vitales</label>
             <textarea
               value={vitalPages}
               onChange={e => setVitalPages(e.target.value)}
@@ -109,7 +109,7 @@ function DomainContextModal({
             />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">Audiencia objetivo</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Audiencia objetivo</label>
             <input
               type="text"
               value={targetAudience}
@@ -119,7 +119,7 @@ function DomainContextModal({
             />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">Objetivos de conversión principales</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Objetivos de conversión principales</label>
             <input
               type="text"
               value={mainGoals}
@@ -212,8 +212,8 @@ function ScheduleModal({
       <div className="relative w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="font-semibold text-zinc-100">Automatización</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">{domain.siteName}</p>
+            <h3 className="f-brico font-semibold text-zinc-100 text-lg">Automatización</h3>
+            <p className="f-mono text-[11px] text-zinc-500 mt-0.5">{domain.siteName}</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -227,7 +227,7 @@ function ScheduleModal({
           <div className="flex items-center justify-between p-3 rounded-lg bg-zinc-800 border border-zinc-700">
             <div>
               <div className="text-sm font-medium text-zinc-200">Análisis automático</div>
-              <div className="text-xs text-zinc-500">Activa o pausa esta programación</div>
+              <div className="f-mono text-[10px] text-zinc-500 mt-0.5">Activa o pausa esta programación</div>
             </div>
             <button
               type="button"
@@ -240,7 +240,7 @@ function ScheduleModal({
 
           {/* Frequency */}
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">Frecuencia</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Frecuencia</label>
             <div className="grid grid-cols-3 gap-1.5">
               {(["daily", "weekly", "monthly"] as ScheduleFrequency[]).map(f => (
                 <button
@@ -262,7 +262,7 @@ function ScheduleModal({
           {/* Day of week (if weekly) */}
           {frequency === "weekly" && (
             <div>
-              <label className="text-xs text-zinc-400 mb-1.5 block">Día de la semana</label>
+              <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Día de la semana</label>
               <div className="flex gap-1">
                 {DAY_NAMES.map((name, i) => (
                   <button
@@ -285,7 +285,7 @@ function ScheduleModal({
           {/* Day of month (if monthly) */}
           {frequency === "monthly" && (
             <div>
-              <label className="text-xs text-zinc-400 mb-1.5 block">Día del mes</label>
+              <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Día del mes</label>
               <input
                 type="number"
                 min={1}
@@ -294,13 +294,13 @@ function ScheduleModal({
                 onChange={e => setDayOfMonth(Number(e.target.value))}
                 className="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500/50 rounded-lg px-3 py-2.5 text-sm text-zinc-100 outline-none transition-colors"
               />
-              <p className="text-xs text-zinc-600 mt-1">Máximo 28 para compatibilidad con todos los meses.</p>
+              <p className="f-mono text-[10px] text-zinc-600 mt-1">Máximo 28 para compatibilidad con todos los meses.</p>
             </div>
           )}
 
           {/* Hour */}
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">Hora de ejecución</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Hora de ejecución</label>
             <select
               value={hour}
               onChange={e => setHour(Number(e.target.value))}
@@ -316,7 +316,7 @@ function ScheduleModal({
 
           {/* Analysis type */}
           <div>
-            <label className="text-xs text-zinc-400 mb-1.5 block">Tipo de análisis</label>
+            <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">Tipo de análisis</label>
             <select
               value={analysisType}
               onChange={e => setAnalysisType(e.target.value as AnalysisType)}
@@ -380,17 +380,17 @@ function ScheduleCard({
     : null;
 
   return (
-    <div className="rounded-xl bg-zinc-900 border border-zinc-800 p-4">
+    <div className="rounded-xl bg-zinc-900 border border-zinc-800 p-4 hover:border-zinc-700 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center flex-shrink-0 font-bold text-zinc-400 uppercase text-xs">
+          <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center flex-shrink-0 f-brico font-bold text-zinc-300 uppercase text-xs">
             {domain.siteName.charAt(0)}
           </div>
           <div className="min-w-0">
             <div className="text-sm font-medium text-zinc-100 truncate">{domain.siteName}</div>
             {schedule && (
-              <div className={`text-xs mt-0.5 ${schedule.enabled ? "text-blue-400" : "text-zinc-600"}`}>
-                {schedule.enabled ? "Activo" : "Pausado"}
+              <div className={`f-mono text-[10px] mt-0.5 ${schedule.enabled ? "text-blue-400" : "text-zinc-600"}`}>
+                {schedule.enabled ? "● Activo" : "○ Pausado"}
               </div>
             )}
           </div>
@@ -409,31 +409,34 @@ function ScheduleCard({
 
       {schedule ? (
         <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <svg className="w-3.5 h-3.5 text-zinc-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="flex items-center gap-1.5">
+            <svg className="w-3 h-3 text-zinc-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            {freqLabel} · {schedule.hour.toString().padStart(2, "0")}:00
+            <span className="f-mono text-[11px] text-zinc-400">{freqLabel} · {schedule.hour.toString().padStart(2, "0")}:00</span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <svg className="w-3.5 h-3.5 text-zinc-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="flex items-center gap-1.5">
+            <svg className="w-3 h-3 text-zinc-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
-            {ANALYSIS_TYPES[schedule.analysisType].label}
+            <span className="f-mono text-[11px] text-zinc-400">{ANALYSIS_TYPES[schedule.analysisType].label}</span>
           </div>
           {nextRunLabel && (
-            <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-              <svg className="w-3.5 h-3.5 text-zinc-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="flex items-center gap-1.5">
+              <svg className="w-3 h-3 text-zinc-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              Próxima: {nextRunLabel}
+              <span className="f-mono text-[11px] text-zinc-500">Próxima: {nextRunLabel}</span>
             </div>
           )}
         </div>
       ) : (
-        <div className="text-xs text-zinc-600 mt-1">
-          Sin programación configurada
-        </div>
+        <button
+          onClick={onEdit}
+          className="w-full mt-1 py-1.5 rounded-md border border-dashed border-zinc-700 hover:border-blue-500/40 text-zinc-600 hover:text-blue-400 f-mono text-[10px] uppercase tracking-wider transition-colors"
+        >
+          + Configurar
+        </button>
       )}
     </div>
   );
@@ -479,11 +482,11 @@ function DomainCard({
   }
 
   return (
-    <div className={`rounded-xl bg-zinc-900 border border-zinc-800 p-5 transition-opacity ${removing ? "opacity-40 pointer-events-none" : ""}`}>
+    <div className={`rounded-xl bg-zinc-900 border border-zinc-800 p-5 transition-all hover:border-zinc-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30 ${removing ? "opacity-40 pointer-events-none" : ""}`}>
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center flex-shrink-0 font-bold text-zinc-400 uppercase text-base">
+          <div className="w-10 h-10 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center flex-shrink-0 f-brico font-bold text-zinc-300 uppercase text-base">
             {domain.siteName.charAt(0)}
           </div>
           <div className="min-w-0">
@@ -493,7 +496,7 @@ function DomainCard({
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" title="Contexto del negocio configurado" />
               )}
             </div>
-            <div className="text-xs text-zinc-600 truncate">{domain.url}</div>
+            <div className="f-mono text-[11px] text-zinc-600 truncate">{domain.url}</div>
           </div>
         </div>
         <div className="flex items-center gap-1 ml-2 flex-shrink-0">
@@ -523,13 +526,13 @@ function DomainCard({
       <div className="flex items-center gap-4 mb-4">
         {score !== undefined ? (
           <div className="relative flex-shrink-0">
-            <ScoreRing score={score} size={52} />
-            <div className={`absolute inset-0 flex items-center justify-center text-sm font-bold ${scoreColor}`}>{score}</div>
+            <ScoreRing score={score} size={56} />
+            <div className={`absolute inset-0 flex items-center justify-center f-brico text-sm font-bold ${scoreColor}`}>{score}</div>
           </div>
         ) : (
-          <div className="w-13 h-13 flex-shrink-0 flex items-center justify-center">
+          <div className="w-14 h-14 flex-shrink-0 flex items-center justify-center">
             <div className="w-10 h-10 rounded-full border-4 border-zinc-800 flex items-center justify-center">
-              <span className="text-zinc-600 text-xs">—</span>
+              <span className="f-mono text-zinc-600 text-xs">—</span>
             </div>
           </div>
         )}
@@ -538,21 +541,21 @@ function DomainCard({
             <>
               <div className="flex items-center gap-2 mb-1">
                 <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${statusDot}`} />
-                <span className="text-xs text-zinc-400">{runs.length} análisis realizados</span>
+                <span className="f-mono text-[11px] text-zinc-400">{runs.length} análisis</span>
               </div>
               {(critical > 0 || high > 0) && (
                 <div className="flex gap-1.5">
-                  {critical > 0 && <span className="text-xs bg-red-500/15 text-red-400 px-1.5 py-0.5 rounded font-medium">{critical} crítico{critical !== 1 ? "s" : ""}</span>}
-                  {high > 0 && <span className="text-xs bg-orange-500/15 text-orange-400 px-1.5 py-0.5 rounded font-medium">{high} alto{high !== 1 ? "s" : ""}</span>}
+                  {critical > 0 && <span className="f-mono text-[10px] bg-red-500/15 text-red-400 px-1.5 py-0.5 rounded">{critical} crítico{critical !== 1 ? "s" : ""}</span>}
+                  {high > 0 && <span className="f-mono text-[10px] bg-orange-500/15 text-orange-400 px-1.5 py-0.5 rounded">{high} alto{high !== 1 ? "s" : ""}</span>}
                 </div>
               )}
               {critical === 0 && high === 0 && issues.length === 0 && (
-                <span className="text-xs text-blue-400">Sin issues críticos</span>
+                <span className="f-mono text-[11px] text-blue-400">Sin issues críticos</span>
               )}
-              <div className="text-xs text-zinc-600 mt-1">Último: {lastRunDate}</div>
+              <div className="f-mono text-[10px] text-zinc-600 mt-1">{lastRunDate}</div>
             </>
           ) : (
-            <div className="text-xs text-zinc-600">Sin análisis aún</div>
+            <div className="f-mono text-[11px] text-zinc-600">Sin análisis aún</div>
           )}
         </div>
       </div>
@@ -562,7 +565,7 @@ function DomainCard({
         <select
           value={selectedType}
           onChange={e => setSelectedType(e.target.value as AnalysisType)}
-          className="w-full text-xs bg-zinc-800 border border-zinc-700 hover:border-zinc-600 text-zinc-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500/50 transition-colors cursor-pointer"
+          className="w-full f-mono text-[11px] bg-zinc-800 border border-zinc-700 hover:border-zinc-600 text-zinc-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500/50 transition-colors cursor-pointer"
         >
           {Object.entries(ANALYSIS_TYPES).map(([key, { label, description }]) => (
             <option key={key} value={key} title={description}>{label}</option>
@@ -574,7 +577,7 @@ function DomainCard({
       <div className="flex gap-2">
         <button
           onClick={() => onRunNow(domain.url, domain.id, selectedType)}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-medium transition-colors border border-blue-500/20 hover:border-blue-500/30"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 f-mono text-[11px] font-medium transition-colors border border-blue-500/20 hover:border-blue-500/30"
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -585,7 +588,7 @@ function DomainCard({
         {latest && (
           <a
             href={`/runs/${latest.id}`}
-            className="flex items-center justify-center px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-xs transition-colors"
+            className="flex items-center justify-center px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 f-mono text-[11px] transition-colors"
             title="Ver último reporte"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -634,7 +637,7 @@ function AddDomainModal({
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl p-6">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-semibold text-zinc-100">Agregar dominio</h3>
+          <h3 className="f-brico font-semibold text-zinc-100 text-lg">Agregar dominio</h3>
           <button onClick={onClose} className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -656,7 +659,7 @@ function AddDomainModal({
             </p>
             {upgrade && (
               <div className="rounded-xl bg-blue-500/10 border border-blue-500/20 p-4 text-left">
-                <div className="text-xs text-blue-400 font-medium mb-1">Actualiza a {PLAN_CONFIG[upgrade].name}</div>
+                <div className="f-mono text-[10px] text-blue-400 font-medium mb-1 uppercase tracking-wider">Actualiza a {PLAN_CONFIG[upgrade].name}</div>
                 <div className="text-sm text-zinc-300 mb-3">
                   Hasta <span className="font-semibold">{PLAN_CONFIG[upgrade].domains} dominios</span> y{" "}
                   <span className="font-semibold">{PLAN_CONFIG[upgrade].runs} análisis/mes</span> por solo{" "}
@@ -671,7 +674,7 @@ function AddDomainModal({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-xs text-zinc-400 mb-1.5 block">URL del dominio</label>
+              <label className="f-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 block">URL del dominio</label>
               <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-zinc-800 border border-zinc-700 focus-within:border-blue-500/50 transition-colors">
                 <svg className="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -681,11 +684,11 @@ function AddDomainModal({
                   value={value}
                   onChange={e => setValue(e.target.value)}
                   placeholder="https://tu-empresa.com"
-                  className="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-600 outline-none"
+                  className="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-600 outline-none f-mono"
                   autoFocus
                 />
               </div>
-              <p className="text-xs text-zinc-600 mt-1.5">Agrega el dominio principal. Podrás analizarlo cuando quieras.</p>
+              <p className="f-mono text-[10px] text-zinc-600 mt-1.5">Agrega el dominio principal. Podrás analizarlo cuando quieras.</p>
             </div>
             {error && <p className="text-xs text-red-400">{error}</p>}
             <div className="flex gap-2 pt-1">
@@ -751,9 +754,9 @@ function RunCard({ run }: { run: QARun }) {
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1 min-w-0 pr-3">
           <div className="font-medium text-zinc-100 truncate group-hover:text-white text-sm">{run.siteName}</div>
-          <div className="text-xs text-zinc-600 mt-0.5 truncate">{run.url}</div>
+          <div className="f-mono text-[11px] text-zinc-600 mt-0.5 truncate">{run.url}</div>
         </div>
-        <div className={`flex-shrink-0 text-xs px-2 py-0.5 rounded-full border flex items-center gap-1 ${statusBadge}`}>
+        <div className={`flex-shrink-0 f-mono text-[10px] px-2 py-0.5 rounded-full border flex items-center gap-1 ${statusBadge}`}>
           {run.status === "running" && <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />}
           {statusLabel}
         </div>
@@ -763,13 +766,13 @@ function RunCard({ run }: { run: QARun }) {
           {score !== undefined ? (
             <>
               <ScoreRing score={score} size={44} />
-              <div className={`absolute inset-0 flex items-center justify-center text-xs font-bold ${scoreColor}`}>{score}</div>
+              <div className={`absolute inset-0 flex items-center justify-center f-brico text-xs font-bold ${scoreColor}`}>{score}</div>
             </>
           ) : run.status === "running" ? (
             <div className="w-11 h-11 rounded-full border-4 border-zinc-800 border-t-blue-500 animate-spin" />
           ) : (
             <div className="w-11 h-11 rounded-full border-4 border-zinc-800 flex items-center justify-center">
-              <span className="text-zinc-600 text-xs">—</span>
+              <span className="f-mono text-zinc-600 text-xs">—</span>
             </div>
           )}
         </div>
@@ -777,10 +780,10 @@ function RunCard({ run }: { run: QARun }) {
           {issues.length > 0 && (
             <>
               <div className="flex gap-1 mb-1.5 flex-wrap">
-                {critical > 0 && <span className="text-xs bg-red-500/15 text-red-400 px-1.5 py-0.5 rounded">{critical}C</span>}
-                {high > 0 && <span className="text-xs bg-orange-500/15 text-orange-400 px-1.5 py-0.5 rounded">{high}A</span>}
-                {medium > 0 && <span className="text-xs bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded">{medium}M</span>}
-                {low > 0 && <span className="text-xs bg-zinc-700/60 text-zinc-500 px-1.5 py-0.5 rounded">{low}B</span>}
+                {critical > 0 && <span className="f-mono text-[10px] bg-red-500/15 text-red-400 px-1.5 py-0.5 rounded">{critical}C</span>}
+                {high > 0 && <span className="f-mono text-[10px] bg-orange-500/15 text-orange-400 px-1.5 py-0.5 rounded">{high}A</span>}
+                {medium > 0 && <span className="f-mono text-[10px] bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded">{medium}M</span>}
+                {low > 0 && <span className="f-mono text-[10px] bg-zinc-700/60 text-zinc-500 px-1.5 py-0.5 rounded">{low}B</span>}
               </div>
               <div className="flex gap-0.5 h-1 rounded-full overflow-hidden bg-zinc-800">
                 {critical > 0 && <div className="bg-red-500" style={{ flex: critical }} />}
@@ -791,13 +794,17 @@ function RunCard({ run }: { run: QARun }) {
             </>
           )}
           {run.analysisType && (
-            <div className="text-xs text-zinc-600 mt-1.5">{ANALYSIS_TYPES[run.analysisType].label}</div>
+            <div className="f-mono text-[10px] text-zinc-600 mt-1.5">{ANALYSIS_TYPES[run.analysisType].label}</div>
           )}
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-zinc-800 flex items-center justify-between">
-        <div className="text-xs text-zinc-600">{timeAgo(run.createdAt)} atrás</div>
-        {run.agentStats && <div className="text-xs text-zinc-600 font-mono">{run.agentStats.toolCallCount} tools · {(run.agentStats.durationMs / 1000).toFixed(0)}s</div>}
+        <div className="f-mono text-[11px] text-zinc-600">{timeAgo(run.createdAt)} atrás</div>
+        {run.agentStats && (
+          <div className="f-mono text-[11px] text-zinc-600">
+            {run.agentStats.toolCallCount} tools · {(run.agentStats.durationMs / 1000).toFixed(0)}s
+          </div>
+        )}
       </div>
     </a>
   );
@@ -915,10 +922,28 @@ export default function DashboardPage() {
       try { return new URL(r.url).hostname === new URL(domain.url).hostname; } catch { return r.siteName === domain.siteName; }
     });
 
-  const activeSchedules = domains.filter(d => domainConfigs[d.id]?.schedule).length;
+  const activeSchedules = domains.filter(d => domainConfigs[d.id]?.schedule?.enabled).length;
 
   return (
     <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        .f-brico { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+        .f-serif  { font-family: 'Instrument Serif', Georgia, serif; }
+        .f-mono   { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+
+        .acc {
+          background: linear-gradient(120deg, #60a5fa 10%, #a78bfa 90%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .stat-cell { transition: background .15s ease; }
+        .stat-cell:hover { background: rgba(24,24,27,0.98); }
+      `}</style>
+
       {showAddModal && (
         <AddDomainModal
           onAdd={handleAddDomain}
@@ -952,45 +977,68 @@ export default function DashboardPage() {
         {/* ── Header ── */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-white">Mi Panel</h1>
-            <p className="text-sm text-zinc-500 mt-0.5">Gestiona y monitorea tus sitios web</p>
+            <p className="f-mono text-blue-500 text-[10px] tracking-widest uppercase mb-1">Panel</p>
+            <h1 className="f-brico text-2xl font-bold text-white">Mi Panel</h1>
           </div>
           <div className="flex items-center gap-3">
             <PlanBadge plan={plan} />
-            <div className="w-9 h-9 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 font-semibold text-sm">
+            <div className="w-9 h-9 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 f-brico font-bold text-sm">
               D
             </div>
           </div>
         </div>
 
-        {/* ── Stats ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
-          {[
-            { label: "Análisis totales", value: runs.length, color: "text-white" },
-            { label: "Issues detectados", value: totalIssues, color: totalIssues > 0 ? "text-red-400" : "text-white" },
-            { label: "Score promedio", value: avgScore ?? "—", color: avgScore !== null ? (avgScore >= 80 ? "text-blue-400" : avgScore >= 60 ? "text-amber-400" : "text-red-400") : "text-zinc-500" },
-            { label: "Dominios activos", value: `${domains.length} / ${planCfg.domains}`, color: limitReached ? "text-amber-400" : "text-white" },
-          ].map(s => (
-            <div key={s.label} className="rounded-xl bg-zinc-900 border border-zinc-800 p-4">
-              <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-              <div className="text-xs text-zinc-500 mt-1">{s.label}</div>
-            </div>
-          ))}
+        {/* ── Stats — gap-px grid ── */}
+        <div className="rounded-xl overflow-hidden border border-zinc-800/80 mb-10" style={{ background: "rgba(39,39,42,0.5)" }}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px">
+            {[
+              {
+                label: "Análisis totales",
+                value: runs.length,
+                color: "text-white",
+              },
+              {
+                label: "Issues detectados",
+                value: totalIssues,
+                color: totalIssues > 0 ? "text-red-400" : "text-white",
+              },
+              {
+                label: "Score promedio",
+                value: avgScore ?? "—",
+                color: avgScore !== null
+                  ? (avgScore >= 80 ? "text-blue-400" : avgScore >= 60 ? "text-amber-400" : "text-red-400")
+                  : "text-zinc-500",
+              },
+              {
+                label: "Dominios activos",
+                value: `${domains.length} / ${planCfg.domains}`,
+                color: limitReached ? "text-amber-400" : "text-white",
+              },
+            ].map(s => (
+              <div key={s.label} className="stat-cell bg-zinc-950 px-5 py-5">
+                <div className={`f-brico text-3xl font-bold ${s.color}`}>{s.value}</div>
+                <div className="f-mono text-[10px] text-zinc-500 uppercase tracking-widest mt-2">{s.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* ── Domains section ── */}
         <div className="mb-10">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-zinc-100">Mis dominios</h2>
-              <div className="flex items-center gap-2 ml-2">
-                <div className="w-24 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${limitReached ? "bg-amber-500" : "bg-blue-500"}`}
-                    style={{ width: `${Math.min((domains.length / planCfg.domains) * 100, 100)}%` }}
-                  />
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <p className="f-mono text-blue-500 text-[10px] tracking-widest uppercase mb-1">Dominios</p>
+              <div className="flex items-center gap-3">
+                <h2 className="f-brico text-lg font-bold text-white">Mis dominios</h2>
+                <div className="flex items-center gap-2">
+                  <div className="w-20 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${limitReached ? "bg-amber-500" : "bg-blue-500"}`}
+                      style={{ width: `${Math.min((domains.length / planCfg.domains) * 100, 100)}%` }}
+                    />
+                  </div>
+                  <span className="f-mono text-[10px] text-zinc-500">{domains.length}/{planCfg.domains}</span>
                 </div>
-                <span className="text-xs text-zinc-500">{domains.length}/{planCfg.domains}</span>
               </div>
             </div>
             <button
@@ -1032,17 +1080,19 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : domains.length === 0 ? (
-            <div className="rounded-xl bg-zinc-900 border border-zinc-800 border-dashed p-12 text-center">
-              <div className="w-14 h-14 rounded-xl bg-zinc-800 flex items-center justify-center mx-auto mb-4">
+            <div className="rounded-xl border border-zinc-800 border-dashed p-14 text-center"
+              style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.04) 0%, transparent 70%)" }}
+            >
+              <div className="w-14 h-14 rounded-xl bg-zinc-800/60 border border-zinc-700 flex items-center justify-center mx-auto mb-5">
                 <svg className="w-7 h-7 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />
                 </svg>
               </div>
-              <p className="text-sm font-medium text-zinc-300 mb-1">Agrega tu primer dominio</p>
-              <p className="text-xs text-zinc-600 mb-5">Tu plan {planCfg.name} incluye hasta {planCfg.domains} dominio{planCfg.domains !== 1 ? "s" : ""}.</p>
+              <p className="f-brico text-base font-semibold text-zinc-200 mb-1.5">Agrega tu primer dominio</p>
+              <p className="text-xs text-zinc-600 mb-6">Tu plan <span className="text-zinc-400">{planCfg.name}</span> incluye hasta <span className="text-zinc-400">{planCfg.domains} dominio{planCfg.domains !== 1 ? "s" : ""}</span>.</p>
               <button
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-400 text-black text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-black text-sm font-semibold transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/20"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1067,14 +1117,14 @@ export default function DashboardPage() {
                 <button
                   key={`empty-${i}`}
                   onClick={() => setShowAddModal(true)}
-                  className="h-64 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center gap-2 text-zinc-700 hover:text-zinc-500 hover:border-zinc-700 transition-colors group"
+                  className="h-64 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center gap-2 text-zinc-700 hover:text-zinc-500 hover:border-zinc-600 transition-all group"
                 >
                   <div className="w-10 h-10 rounded-full border-2 border-dashed border-zinc-800 group-hover:border-zinc-600 flex items-center justify-center transition-colors">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
                     </svg>
                   </div>
-                  <span className="text-xs">Slot disponible</span>
+                  <span className="f-mono text-[10px] uppercase tracking-wider">Slot disponible</span>
                 </button>
               ))}
             </div>
@@ -1084,17 +1134,18 @@ export default function DashboardPage() {
         {/* ── Automatización section ── */}
         {domains.length > 0 && (
           <div className="mb-10">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-5">
               <div>
+                <p className="f-mono text-blue-500 text-[10px] tracking-widest uppercase mb-1">Automatización</p>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-semibold text-zinc-100">Automatización</h2>
+                  <h2 className="f-brico text-lg font-bold text-white">Análisis programados</h2>
                   {activeSchedules > 0 && (
-                    <span className="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-medium">
+                    <span className="f-mono text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
                       {activeSchedules} activo{activeSchedules !== 1 ? "s" : ""}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-zinc-500 mt-0.5">Programa análisis periódicos para detectar regresiones automáticamente</p>
+                <p className="text-xs text-zinc-500 mt-1">Programa análisis periódicos para detectar regresiones automáticamente</p>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1112,9 +1163,10 @@ export default function DashboardPage() {
 
         {/* ── Recent runs ── */}
         <div>
-          <h2 className="text-base font-semibold text-zinc-100 mb-4">Últimos análisis</h2>
+          <p className="f-mono text-blue-500 text-[10px] tracking-widest uppercase mb-1">Historial</p>
+          <h2 className="f-brico text-lg font-bold text-white mb-5">Últimos análisis</h2>
           {runs.length === 0 ? (
-            <p className="text-sm text-zinc-600">Aún no hay análisis. Agrega un dominio y ejecútalo.</p>
+            <p className="f-mono text-[12px] text-zinc-600">Aún no hay análisis. Agrega un dominio y ejecútalo.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {runs.slice(0, 8).map(run => (
@@ -1128,14 +1180,14 @@ export default function DashboardPage() {
 
       {/* Launching overlay */}
       {launching && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-8 text-center shadow-2xl">
-            <svg className="w-10 h-10 animate-spin text-blue-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+            <svg className="w-10 h-10 animate-spin text-blue-500 mx-auto mb-5" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            <p className="text-sm font-medium text-zinc-100">Iniciando análisis</p>
-            <p className="text-xs text-zinc-500 mt-1 truncate max-w-xs">{runningUrl}</p>
+            <p className="f-brico text-base font-semibold text-zinc-100 mb-1">Iniciando análisis</p>
+            <p className="f-mono text-[11px] text-zinc-500 truncate max-w-xs">{runningUrl}</p>
           </div>
         </div>
       )}
