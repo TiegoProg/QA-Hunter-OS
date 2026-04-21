@@ -32,3 +32,6 @@ session-events-*.json
 # Análisis temporales
 /tmp/
 *.tmp
+
+# Playwright MCP artifacts
+.playwright-mcp/
