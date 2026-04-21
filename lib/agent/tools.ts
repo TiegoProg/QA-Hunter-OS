@@ -39,7 +39,7 @@ export const qaTools: Tool[] = [
   {
     name: "analyze_html",
     description:
-      "Analyze HTML content for QA issues: SEO tags, accessibility, mobile optimization, forms, structured data, and more. Returns categorized findings.",
+      "Extract structured data from HTML: title, meta tags, H1 count and text, images, links, forms, structured data. Returns raw facts — you interpret what they mean. IMPORTANT: always pass the most complete HTML available; prefer browser_fetch HTML over fetch_url HTML for SPA/React/Next.js sites.",
     input_schema: {
       type: "object" as const,
       properties: {
@@ -67,7 +67,7 @@ export const qaTools: Tool[] = [
   {
     name: "browser_fetch",
     description:
-      "Fetch a URL using a real Chromium browser that executes JavaScript. Use this when fetch_url returns htmlLength < 500 (SPA/React/Vue/Angular site detected). Returns the fully rendered DOM, page title, and visible text length.",
+      "Fetch a URL using a real Chromium browser that executes JavaScript. Returns rendered HTML plus a 'domData' object with semantic elements extracted directly from the live DOM before any truncation: h1Count, h1Texts, h2Count, metaDescription, hasOpenGraph, hasStructuredData, hasViewport, imageCount, imagesWithoutAlt, canonicalUrl, langAttribute. Use domData as the authoritative source for SEO/accessibility checks on SPA and React/Next.js sites — it is never truncated.",
     input_schema: {
       type: "object" as const,
       properties: {
@@ -341,101 +341,81 @@ async function checkLinks(urls: string[]) {
 }
 
 function analyzeHtml(html: string, url: string) {
-  const findings: { type: "issue" | "pass"; message: string }[] = [];
-
   // Title
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  if (!titleMatch) {
-    findings.push({ type: "issue", message: "Missing <title> tag" });
-  } else {
-    const t = titleMatch[1].replace(/<[^>]+>/g, "").trim();
-    if (t.length < 10) findings.push({ type: "issue", message: `Title too short (${t.length} chars): "${t}"` });
-    else if (t.length > 70) findings.push({ type: "issue", message: `Title too long (${t.length} chars, max 70): "${t}"` });
-    else findings.push({ type: "pass", message: `Title OK (${t.length} chars): "${t}"` });
-  }
+  const titleText = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : null;
 
   // Meta description
-  const metaDesc =
+  const metaDescription =
     html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']{1,500})["']/i)?.[1] ??
-    html.match(/<meta[^>]+content=["']([^"']{1,500})["'][^>]+name=["']description["']/i)?.[1];
-  if (!metaDesc) {
-    findings.push({ type: "issue", message: "Missing meta description tag" });
-  } else {
-    findings.push({ type: "pass", message: `Meta description (${metaDesc.length} chars): "${metaDesc.slice(0, 100)}"` });
-  }
+    html.match(/<meta[^>]+content=["']([^"']{1,500})["'][^>]+name=["']description["']/i)?.[1] ??
+    null;
 
   // Viewport
-  if (!html.match(/<meta[^>]+name=["']viewport["']/i)) {
-    findings.push({ type: "issue", message: "Missing viewport meta tag — mobile layout will break" });
-  } else {
-    findings.push({ type: "pass", message: "Viewport meta tag present (mobile-friendly)" });
-  }
+  const hasViewport = /<meta[^>]+name=["']viewport["']/i.test(html);
 
-  // H1
-  const h1s = html.match(/<h1[^>]*>/gi) ?? [];
-  if (h1s.length === 0) findings.push({ type: "issue", message: "No <h1> tag found (bad for SEO)" });
-  else if (h1s.length > 1) findings.push({ type: "issue", message: `Multiple <h1> tags (${h1s.length}) — use exactly one` });
-  else findings.push({ type: "pass", message: "Single <h1> tag present" });
+  // H1 — extract full tag + text so Claude can verify the content
+  const h1Matches = Array.from(html.matchAll(/<h1[\s>][\s\S]*?<\/h1>/gi));
+  const h1Texts = h1Matches
+    .map((m) => m[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
 
-  // Images without alt
+  // Images
   const imgs = html.match(/<img[^>]+>/gi) ?? [];
-  const noAlt = imgs.filter((img) => !/alt=/i.test(img));
-  if (noAlt.length > 0) {
-    findings.push({ type: "issue", message: `${noAlt.length}/${imgs.length} images missing alt attribute (accessibility)` });
-  } else if (imgs.length > 0) {
-    findings.push({ type: "pass", message: `All ${imgs.length} images have alt attributes` });
-  }
+  const imagesWithoutAlt = imgs.filter((img) => !/alt=/i.test(img)).length;
 
   // HTTPS
-  try {
-    const isHttps = new URL(url).protocol === "https:";
-    if (!isHttps) findings.push({ type: "issue", message: "Site not using HTTPS — browser shows security warning" });
-    else findings.push({ type: "pass", message: "HTTPS enabled (secure connection)" });
-  } catch { /* ignore */ }
+  let isHttps: boolean | null = null;
+  try { isHttps = new URL(url).protocol === "https:"; } catch { /* ignore */ }
 
   // Open Graph
-  const hasOG = /<meta[^>]+property=["']og:/i.test(html);
-  if (!hasOG) findings.push({ type: "issue", message: "No Open Graph meta tags (poor social media previews)" });
-  else findings.push({ type: "pass", message: "Open Graph meta tags present" });
+  const hasOpenGraph = /<meta[^>]+property=["']og:/i.test(html);
 
   // Structured data
-  const hasLD = html.includes("application/ld+json");
-  if (hasLD) findings.push({ type: "pass", message: "Structured data (JSON-LD) found" });
+  const hasStructuredData = html.includes("application/ld+json");
 
   // Forms
-  const forms = html.match(/<form[^>]*>/gi) ?? [];
-  if (forms.length > 0) findings.push({ type: "pass", message: `${forms.length} form(s) detected` });
+  const formCount = (html.match(/<form[^>]*>/gi) ?? []).length;
 
-  // Extract links for link checking
+  // Links
   const linkMatches = Array.from(html.matchAll(/href=["']([^"'#?\s]{5,200})["']/gi));
   const links: string[] = [];
   const base = (() => { try { return new URL(url).origin; } catch { return ""; } })();
-
   for (const m of linkMatches) {
     const href = m[1];
-    if (href.startsWith("http://") || href.startsWith("https://")) {
-      links.push(href);
-    } else if (href.startsWith("/") && base) {
-      links.push(base + href);
-    }
+    if (href.startsWith("http://") || href.startsWith("https://")) links.push(href);
+    else if (href.startsWith("/") && base) links.push(base + href);
     if (links.length >= 20) break;
   }
 
-  // Extract JS files count (rough)
-  const jsCount = (html.match(/<script[^>]+src=/gi) ?? []).length;
-  const cssCount = (html.match(/<link[^>]+stylesheet/gi) ?? []).length;
+  const jsFiles = (html.match(/<script[^>]+src=/gi) ?? []).length;
+  const cssFiles = (html.match(/<link[^>]+stylesheet/gi) ?? []).length;
+
+  // Flag when this looks like a pre-render shell (SPA not yet hydrated)
+  const isLikelyUnrenderedSPA = html.length < 2000 && !titleText && h1Texts.length === 0;
 
   return {
-    findings,
-    links: Array.from(new Set(links)),
-    stats: {
-      imageCount: imgs.length,
-      formCount: forms.length,
-      jsFiles: jsCount,
-      cssFiles: cssCount,
-      hasStructuredData: hasLD,
-      hasOpenGraph: hasOG,
+    seo: {
+      title: titleText,
+      titleLength: titleText?.length ?? 0,
+      metaDescription,
+      metaDescriptionLength: metaDescription?.length ?? 0,
+      h1Count: h1Texts.length,
+      h1Texts,
+      hasViewport,
+      hasOpenGraph,
+      hasStructuredData,
+      isHttps,
     },
+    content: {
+      imageCount: imgs.length,
+      imagesWithoutAlt,
+      formCount,
+      jsFiles,
+      cssFiles,
+    },
+    links: Array.from(new Set(links)),
+    isLikelyUnrenderedSPA,
   };
 }
 
