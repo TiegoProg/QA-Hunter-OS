@@ -93,6 +93,7 @@ export interface QAReport {
     totalTests: number;
   };
   issues: Issue[];
+  passedChecks: string[];
   performance: PerformanceMetrics;
   recommendations: string[];
 }

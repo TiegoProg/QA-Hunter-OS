@@ -171,13 +171,18 @@ export const qaTools: Tool[] = [
               },
               required: ["responseTimeMs", "rating"],
             },
+            passedChecks: {
+              type: "array",
+              items: { type: "string" },
+              description: "List of checks that passed — e.g. 'HTTPS habilitado', 'Tiempo de respuesta excelente (160ms)', 'Sin links rotos'. Be specific with values.",
+            },
             recommendations: {
               type: "array",
               items: { type: "string" },
               description: "Top 3 concrete action items, most impactful first",
             },
           },
-          required: ["summary", "issues", "performance", "recommendations"],
+          required: ["summary", "issues", "passedChecks", "performance", "recommendations"],
         },
       },
       required: ["report"],
@@ -297,6 +302,23 @@ async function checkLinks(urls: string[]) {
             redirect: "follow",
           });
         }
+
+        // For 404s, verify with a real browser — SPA routes served via client-side
+        // routing return 404 to plain HTTP requests but render correctly in a browser.
+        if (response.status === 404) {
+          const browserResult = await browserFetch(url, "load");
+          if (browserResult.hasJSContent) {
+            return {
+              url,
+              status: 200,
+              ok: true,
+              responseTimeMs: Date.now() - start,
+              finalUrl: url,
+              note: "SPA route — renders correctly in browser",
+            };
+          }
+        }
+
         return {
           url,
           status: response.status,

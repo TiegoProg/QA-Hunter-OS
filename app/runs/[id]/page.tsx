@@ -229,6 +229,27 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
               </div>
             </div>
 
+            {/* Passed checks (shown after completion) */}
+            {report && report.passedChecks?.length > 0 && (
+              <div className="mt-6">
+                <div className="mb-3">
+                  <p className="f-mono text-blue-500 text-[10px] tracking-widest uppercase mb-1">Resultados</p>
+                  <h2 className="f-brico text-lg font-bold text-white">
+                    Lo que está bien
+                    <span className="f-mono text-sm font-normal text-zinc-500 ml-2">({report.passedChecks.length})</span>
+                  </h2>
+                </div>
+                <div className="rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-4 space-y-2">
+                  {report.passedChecks.map((check, i) => (
+                    <div key={i} className="flex items-center gap-2.5 text-sm text-emerald-300">
+                      <span className="text-emerald-500 flex-shrink-0">✓</span>
+                      {check}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Issues list (shown after completion) */}
             {report && report.issues.length > 0 && (
               <div className="mt-6 space-y-3">

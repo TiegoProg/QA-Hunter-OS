@@ -220,6 +220,7 @@ function buildFinalReport(
       totalTests: 0,
     },
     issues: data.issues ?? [],
+    passedChecks: data.passedChecks ?? [],
     performance: data.performance ?? { responseTimeMs: 0, rating: "poor" },
     recommendations: data.recommendations ?? [],
   };
