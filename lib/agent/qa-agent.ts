@@ -22,11 +22,13 @@ Máximo 4 tool calls. No hagas análisis profundo.`,
   seo: (url) => `Realiza un análisis SEO profundo de: ${url}
 
 Protocolo:
-1. Smoke test (fetch_url)
-2. Si SPA → browser_fetch para renderizado real
-3. Análisis HTML completo (analyze_html) con foco en SEO
-4. Performance básica (measure_performance)
-5. Genera el reporte final (generate_report)
+1. fetch_url — smoke test y obtener HTML estático
+2. browser_fetch — SIEMPRE llamar para obtener domData (H1, meta tags, OG, structured data desde el DOM en vivo). Usar wait_for: "networkidle"
+3. Usar domData del resultado de browser_fetch como fuente definitiva para todos los checks SEO
+4. analyze_html — llamar SOLO para extraer links de navegación (check_links posterior)
+5. measure_performance — timing básico
+6. check_links — verificar links de nav extraídos
+7. generate_report — reporte final
 
 Prioriza: meta tags, H1-H6, Open Graph, Schema.org, canonical, robots, indexabilidad.`,
 
@@ -149,7 +151,15 @@ export async function runQAAgent(
           log({ type: "tool_result", tool: block.name, result: "Reporte generado exitosamente", ok: true, durationMs });
         } else {
           const result = await executeTool(block.name, input);
-          resultContent = JSON.stringify(result).slice(0, 12000);
+          // For browser_fetch, put domData first so it's never cut off by the char limit
+          if (block.name === "browser_fetch" && result && typeof result === "object") {
+            const { html, ...rest } = result as Record<string, unknown>;
+            const metaJson = JSON.stringify(rest);
+            const htmlSnippet = typeof html === "string" ? html.slice(0, Math.max(0, 12000 - metaJson.length - 20)) : "";
+            resultContent = JSON.stringify({ ...rest, html: htmlSnippet + (typeof html === "string" && html.length > htmlSnippet.length ? "\n<!-- [truncated] -->" : "") });
+          } else {
+            resultContent = JSON.stringify(result).slice(0, 12000);
+          }
           const durationMs = Date.now() - toolStart;
 
           const hasError = result && typeof result === "object" && "error" in result && result.error;
@@ -247,11 +257,9 @@ function formatToolResult(name: string, result: Record<string, unknown>): string
       return "Links verificados";
     }
     case "analyze_html": {
-      const findings = result.findings as Array<{ type: string }> | undefined;
-      if (findings) {
-        const issues = findings.filter((f) => f.type === "issue");
-        const passes = findings.filter((f) => f.type === "pass");
-        return `${issues.length} issues, ${passes.length} checks OK`;
+      const seo = result.seo as Record<string, unknown> | undefined;
+      if (seo) {
+        return `h1Count: ${seo.h1Count}, title: ${seo.title ? `"${String(seo.title).slice(0, 40)}"` : "ausente"}, links: ${(result.links as unknown[])?.length ?? 0}`;
       }
       return "HTML analizado";
     }

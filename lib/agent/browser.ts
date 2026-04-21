@@ -20,6 +20,20 @@ export async function closeBrowser(): Promise<void> {
   }
 }
 
+export interface DomData {
+  h1Texts: string[];
+  h1Count: number;
+  h2Count: number;
+  metaDescription: string | null;
+  hasOpenGraph: boolean;
+  hasStructuredData: boolean;
+  hasViewport: boolean;
+  imageCount: number;
+  imagesWithoutAlt: number;
+  canonicalUrl: string | null;
+  langAttribute: string | null;
+}
+
 export interface BrowserFetchResult {
   html: string;
   title: string;
@@ -27,6 +41,7 @@ export interface BrowserFetchResult {
   hasJSContent: boolean;
   status: number;
   responseTimeMs: number;
+  domData: DomData;
   error?: string;
 }
 
@@ -58,10 +73,31 @@ export async function browserFetch(
 
     const html = await page.content();
     const title = await page.title();
+
+    // Extract semantic data directly from DOM — accurate regardless of HTML truncation
+    const domData = await page.evaluate<DomData>(() => {
+      const h1Els = Array.from(document.querySelectorAll("h1"));
+      const imgs = Array.from(document.querySelectorAll("img"));
+      const metaDesc = (document.querySelector('meta[name="description"]') as HTMLMetaElement | null)?.content ?? null;
+      const canonical = (document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null)?.href ?? null;
+
+      return {
+        h1Texts: h1Els.map((el) => (el as HTMLElement).innerText.trim()).filter(Boolean),
+        h1Count: h1Els.length,
+        h2Count: document.querySelectorAll("h2").length,
+        metaDescription: metaDesc,
+        hasOpenGraph: !!document.querySelector('meta[property^="og:"]'),
+        hasStructuredData: !!document.querySelector('script[type="application/ld+json"]'),
+        hasViewport: !!document.querySelector('meta[name="viewport"]'),
+        imageCount: imgs.length,
+        imagesWithoutAlt: imgs.filter((img) => !img.getAttribute("alt")).length,
+        canonicalUrl: canonical,
+        langAttribute: document.documentElement.getAttribute("lang"),
+      };
+    });
+
     const renderedText = await page.evaluate(() => document.body?.innerText ?? "");
     const renderedTextLength = renderedText.length;
-
-    // JS content = meaningful rendered text (not just whitespace/tags)
     const hasJSContent = renderedTextLength > 200;
 
     return {
@@ -71,6 +107,7 @@ export async function browserFetch(
       hasJSContent,
       status,
       responseTimeMs: Date.now() - start,
+      domData,
     };
   } catch (err) {
     return {
@@ -80,6 +117,11 @@ export async function browserFetch(
       hasJSContent: false,
       status: 0,
       responseTimeMs: Date.now() - start,
+      domData: {
+        h1Texts: [], h1Count: 0, h2Count: 0, metaDescription: null,
+        hasOpenGraph: false, hasStructuredData: false, hasViewport: false,
+        imageCount: 0, imagesWithoutAlt: 0, canonicalUrl: null, langAttribute: null,
+      },
       error: err instanceof Error ? err.message : "Browser fetch failed",
     };
   } finally {
