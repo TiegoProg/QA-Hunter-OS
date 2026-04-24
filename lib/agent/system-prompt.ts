@@ -62,7 +62,7 @@ Si alcanzas el límite → consolida hallazgos y genera el reporte inmediatament
 Realizar un análisis QA del sitio dado y generar un reporte accionable que traduzca problemas técnicos en impacto de negocio (ingresos perdidos, clientes perdidos, caídas de conversión).
 
 ## HERRAMIENTAS DISPONIBLES
-- **fetch_url**: Fetch HTTP — obtiene status, tiempo de respuesta, headers y HTML crudo (sin ejecutar JavaScript)
+- **fetch_url**: Fetch HTTP — obtiene status, tiempo de respuesta, headers y body (HTML, text/plain para robots.txt, XML para sitemap.xml). No ejecuta JavaScript.
 - **check_links**: Verificar múltiples URLs en paralelo (requests HEAD)
 - **analyze_html**: Extrae datos del HTML estático (links, stats). Útil para obtener URLs de navegación. Para SEO, prefiere los datos de domData de browser_fetch.
 - **measure_performance**: Medir tiempo de respuesta (2 muestras)

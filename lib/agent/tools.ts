@@ -7,7 +7,7 @@ export const qaTools: Tool[] = [
   {
     name: "fetch_url",
     description:
-      "Fetch a URL and return its HTTP status, response time, security headers, and full HTML content. Use this first to check if a page loads and to get its content.",
+      "Fetch a URL and return its HTTP status, response time, security headers, and body content. Reads HTML, plain text (robots.txt), and XML (sitemap.xml). Use this first to check if a page loads and to get its content.",
     input_schema: {
       type: "object" as const,
       properties: {
@@ -239,11 +239,14 @@ async function fetchUrl(url: string, timeoutMs = 10000) {
 
     const contentType = response.headers.get("content-type") ?? "";
     const isHtml = contentType.includes("text/html");
+    const isText = contentType.includes("text/plain");
+    const isXml = contentType.includes("text/xml") || contentType.includes("application/xml");
+    const isReadable = isHtml || isText || isXml;
 
-    let html = "";
-    if (isHtml) {
-      html = await response.text();
-      if (html.length > 60000) html = html.slice(0, 60000) + "\n<!-- [truncated] -->";
+    let body = "";
+    if (isReadable) {
+      body = await response.text();
+      if (body.length > 60000) body = body.slice(0, 60000) + "\n<!-- [truncated] -->";
     }
 
     return {
@@ -255,8 +258,10 @@ async function fetchUrl(url: string, timeoutMs = 10000) {
       redirected: response.redirected,
       isHttps: response.url.startsWith("https://"),
       contentType,
-      html: isHtml ? html : undefined,
-      htmlLength: html.length,
+      html: isHtml ? body : undefined,
+      textContent: isText ? body : undefined,
+      xmlContent: isXml ? body : undefined,
+      bodyLength: body.length,
       securityHeaders: {
         strictTransportSecurity: response.headers.get("strict-transport-security"),
         contentSecurityPolicy: response.headers.get("content-security-policy"),

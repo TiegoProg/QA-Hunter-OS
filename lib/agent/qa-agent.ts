@@ -245,8 +245,11 @@ function formatToolResult(name: string, result: Record<string, unknown>): string
       const status = result.status as number;
       const ms = result.responseTimeMs as number;
       const ok = result.ok as boolean;
+      const bodyLen = (result.bodyLength as number) ?? 0;
+      const ct = result.contentType as string ?? "";
+      const typeLabel = ct.includes("text/plain") ? "text/plain" : ct.includes("xml") ? "XML" : result.isHttps ? "HTTPS" : "solo HTTP";
       if (!ok) return `HTTP ${status} — ${result.statusText ?? "Error"} (${ms}ms)`;
-      return `HTTP ${status} OK — ${ms}ms, ${result.isHttps ? "HTTPS" : "solo HTTP"}`;
+      return `HTTP ${status} OK — ${ms}ms, ${typeLabel}, ${bodyLen} bytes`;
     }
     case "check_links": {
       const items = result as unknown as Array<{ url: string; status: number; ok: boolean }>;
@@ -257,11 +260,12 @@ function formatToolResult(name: string, result: Record<string, unknown>): string
       return "Links verificados";
     }
     case "analyze_html": {
+      const links = result.links as unknown[] | undefined;
       const seo = result.seo as Record<string, unknown> | undefined;
-      if (seo) {
-        return `h1Count: ${seo.h1Count}, title: ${seo.title ? `"${String(seo.title).slice(0, 40)}"` : "ausente"}, links: ${(result.links as unknown[])?.length ?? 0}`;
-      }
-      return "HTML analizado";
+      const linkCount = links?.length ?? 0;
+      const isSPA = result.isLikelyUnrenderedSPA as boolean;
+      const title = seo?.title ? `"${String(seo.title).slice(0, 40)}"` : "ausente";
+      return `${linkCount} links extraídos, title: ${title}${isSPA ? " (SPA sin renderizar)" : ""}`;
     }
     case "measure_performance": {
       const avg = result.averageMs as number;
