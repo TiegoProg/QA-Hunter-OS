@@ -120,16 +120,15 @@ Crear `.env.local` (no commitear, está en .gitignore).
 
 ## Managed Agent — contexto
 
-El archivo `agents/webqa-agent.yaml` define un Managed Agent en la API de Anthropic con Notion MCP, PDF skill y sistema anti-bot avanzado. **No está conectado a la web app** — es un artefacto externo que se puede invocar directamente desde la API de Anthropic o desde clientes que usen la beta `managed-agents-2026-04-01`.
+El archivo `agents/webqa-agent.yaml` es un artefacto experimental de un Managed Agent con Notion MCP, PDF skill y sistema anti-bot avanzado. **No está conectado a la web app ni en uso activo** — se conserva como referencia de configuración.
 
 | Campo | Valor |
 |---|---|
-| Agent ID | `agent_011Ca9VZxYA7ZvXySfr9d9HR` |
 | Modelo | claude-sonnet-4-6 |
 | MCP servers | Notion (https://mcp.notion.com/mcp) |
 | Skills | PDF (anthropic, latest) |
 
-Para modificar: edita `agents/webqa-agent.yaml` y corre `python3 scripts/deploy-agent.py`.
+Si se reactiva: edita `agents/webqa-agent.yaml` y corre `python3 scripts/deploy-agent.py`.
 
 ---
 
