@@ -186,33 +186,36 @@ Roadmap detallado con estado de cada item: `memory/roadmap.md`
 
 ---
 
-## Protocolo multi-tool (Claude Code ↔ Cursor/ChatGPT)
+## Protocolo multi-tool (Claude Code ↔ ChatGPT desktop)
 
-Este proyecto alterna entre Claude Code y otras herramientas (Cursor, ChatGPT Codex).
+Este proyecto alterna entre dos agentes de código:
+- **Claude Code** (Anthropic) — lee `CLAUDE.md` automáticamente
+- **ChatGPT desktop** (OpenAI) — lee `AGENTS.md` automáticamente
 
 ### Archivos de contexto por tool
-| Tool | Lee automáticamente |
-|---|---|
-| Claude Code | `CLAUDE.md` (este archivo) |
-| Cursor | `.cursor/rules/hunter-qa.mdc` |
-| ChatGPT / OpenAI Codex | `AGENTS.md` |
-| Cualquier tool | `HANDOFF.md` — el puente universal |
+| Tool | Archivo primario | Bridge universal |
+|---|---|---|
+| Claude Code | `CLAUDE.md` (este archivo) | `HANDOFF.md` |
+| ChatGPT desktop / Codex | `AGENTS.md` | `HANDOFF.md` |
 
-### HANDOFF.md — el archivo más importante para cambios de tool
+### HANDOFF.md — el puente entre tools
 `HANDOFF.md` es la fuente de verdad del estado actual. Se actualiza antes de cada cambio de herramienta.
 
-**Antes de hacer /clear o cambiar a otro tool, siempre:**
-1. Actualizar `HANDOFF.md` con qué se hizo y qué sigue
+**Antes de hacer /clear o cambiar a ChatGPT, siempre:**
+1. Actualizar `HANDOFF.md` (qué se hizo, qué sigue, decisiones tomadas)
 2. Commit + push a GitHub
-3. Entonces hacer /clear o cerrar
+3. Entonces hacer /clear o cerrar Claude Code
 
-**Al iniciar sesión en otro tool, decirle al AI:**
-> "Lee HANDOFF.md y AGENTS.md antes de empezar. Son las instrucciones del proyecto."
+**Al abrir ChatGPT desktop en este proyecto:**
+> ChatGPT leerá `AGENTS.md` automáticamente. Si necesita más contexto, señalarle `HANDOFF.md`.
 
-### Auto-guardado en Claude Code
-Claude Code guarda memoria automáticamente en `.claude/projects/.../memory/`.
-Los archivos importantes son: `MEMORY.md`, `roadmap.md`, `webapp_status.md`, `session_learnings.md`.
-Estos son específicos de Claude Code — no interferirán con Cursor ni ChatGPT.
+**Al volver a Claude Code:**
+> Leer `HANDOFF.md` para ver qué hizo ChatGPT en la sesión anterior.
+
+### Sin interferencia entre tools
+- Claude Code guarda memoria en `.claude/projects/.../memory/` — ChatGPT nunca toca esa carpeta
+- `AGENTS.md` y `HANDOFF.md` son los únicos archivos que ambos tools leen y pueden modificar
+- Git es el árbitro de conflictos — siempre commit antes de cambiar de tool
 
 ---
 

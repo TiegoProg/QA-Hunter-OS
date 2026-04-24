@@ -1,7 +1,8 @@
-# Hunter QA — Project Context for AI Agents (OpenAI / Codex / ChatGPT)
+# Hunter QA — Project Context for ChatGPT desktop / OpenAI Codex
 
-> Lee `HANDOFF.md` primero — contiene el estado actual del proyecto, qué se hizo último y qué sigue.
-> Este archivo tiene el contexto general del proyecto.
+> Este archivo es leído automáticamente por ChatGPT desktop y OpenAI Codex.
+> **Lee `HANDOFF.md` primero** — contiene el estado exacto del proyecto, qué se hizo último y qué sigue.
+> Este archivo tiene el contexto general y las convenciones del proyecto.
 
 ---
 

@@ -1,7 +1,8 @@
 # Hunter QA — Estado de Handoff
 
-> Este archivo se actualiza SIEMPRE antes de cambiar de herramienta (Claude Code → Cursor/ChatGPT, o viceversa).
+> Este archivo se actualiza SIEMPRE antes de cambiar de herramienta (Claude Code → ChatGPT desktop, o viceversa).
 > Es la fuente de verdad del estado actual del proyecto para cualquier IA.
+> Claude Code lee: CLAUDE.md | ChatGPT desktop lee: AGENTS.md | Ambos leen: este archivo.
 
 ---
 
