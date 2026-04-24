@@ -175,7 +175,37 @@ La variable `USE_SUPABASE = !!process.env.SUPABASE_URL` decide el backend al ini
 ## Roadmap (fases)
 
 - **Fase 1 (done):** MVP web app + agente interno + streaming
-- **Fase 2 (done):** Supabase dual-mode, módulo Dominios, módulo Flujos, Playwright browser tool
-- **Fase 3:** Auth (NextAuth), multi-tenant, billing (Stripe)
-- **Fase 4:** Slack MCP, Drive MCP, scheduled runs automáticos
-- **Fase 5:** Multi-agent (orquestador + especialistas por tipo de test)
+- **Fase 2 (done):** Supabase dual-mode, módulo Dominios, módulo Flujos, Playwright browser tool, Glosario, fixes fetch_url/analyze_html
+- **Fase 3 (siguiente):** Browser tools avanzados — browserConsoleErrors, browserNetworkErrors, browserTestClick en browser.ts
+- **Fase 4:** Auth (NextAuth), multi-tenant, Supabase como único storage
+- **Fase 5:** Billing (Stripe), límites reales por plan, trial 14 días
+- **Fase 6:** Scheduled runs reales (cron), notificaciones email, Slack MCP
+- **Fase 7:** Multi-agent, comparación histórica de runs, export PDF, API pública CI/CD
+
+Roadmap detallado con estado de cada item: `memory/roadmap.md`
+
+---
+
+## Inicio de sesión — resumen rápido
+
+**Al iniciar cada sesión nueva, muestra este bloque al usuario:**
+
+```
+📍 Hunter QA — Estado del proyecto
+Fase actual: FASE 3 — Browser Tools Avanzados
+Última sesión: [fecha de memory/roadmap.md]
+
+✅ Completado recientemente:
+- Módulo Glosario (/glosario) con 3 tabs
+- Fix robots.txt: fetch_url ahora lee text/plain y XML
+- Fix analyze_html: display corregido en activity log
+
+🔜 Próximo a implementar:
+- browserConsoleErrors() en browser.ts
+- browserNetworkErrors() en browser.ts
+- browserTestClick() en browser.ts
+- Conectar como herramientas del agente (tools.ts)
+
+💰 Costo estimado full audit: ~$0.20-0.25/run
+📁 Roadmap completo: memory/roadmap.md
+```
