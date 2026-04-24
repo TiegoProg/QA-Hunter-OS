@@ -186,6 +186,36 @@ Roadmap detallado con estado de cada item: `memory/roadmap.md`
 
 ---
 
+## Protocolo multi-tool (Claude Code ↔ Cursor/ChatGPT)
+
+Este proyecto alterna entre Claude Code y otras herramientas (Cursor, ChatGPT Codex).
+
+### Archivos de contexto por tool
+| Tool | Lee automáticamente |
+|---|---|
+| Claude Code | `CLAUDE.md` (este archivo) |
+| Cursor | `.cursor/rules/hunter-qa.mdc` |
+| ChatGPT / OpenAI Codex | `AGENTS.md` |
+| Cualquier tool | `HANDOFF.md` — el puente universal |
+
+### HANDOFF.md — el archivo más importante para cambios de tool
+`HANDOFF.md` es la fuente de verdad del estado actual. Se actualiza antes de cada cambio de herramienta.
+
+**Antes de hacer /clear o cambiar a otro tool, siempre:**
+1. Actualizar `HANDOFF.md` con qué se hizo y qué sigue
+2. Commit + push a GitHub
+3. Entonces hacer /clear o cerrar
+
+**Al iniciar sesión en otro tool, decirle al AI:**
+> "Lee HANDOFF.md y AGENTS.md antes de empezar. Son las instrucciones del proyecto."
+
+### Auto-guardado en Claude Code
+Claude Code guarda memoria automáticamente en `.claude/projects/.../memory/`.
+Los archivos importantes son: `MEMORY.md`, `roadmap.md`, `webapp_status.md`, `session_learnings.md`.
+Estos son específicos de Claude Code — no interferirán con Cursor ni ChatGPT.
+
+---
+
 ## Inicio de sesión — resumen rápido
 
 **Al iniciar cada sesión nueva, muestra este bloque al usuario:**
